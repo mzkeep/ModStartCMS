@@ -9,21 +9,19 @@
 
 @section('bodyContent')
 
-    <div class="ub-content">
-        <div class="panel-b">
-            <div class="bg" style="background-image:url({{$record['cover']}});"></div>
-            <div class="mask"></div>
-            <div class="box">
-                <div class="c">
-                    <div class="c1">
+    <div class="tw-mb-2">
+        <div class="tw-p-8" style="background-color:var(--color-primary-light-bg);background-image:radial-gradient(70%% 130%% at 10%% 0,var(--color-primary-soft) 0,transparent 58%%),radial-gradient(60%% 120%% at 100%% 100%%,var(--color-primary-glow) 0,transparent 62%%)">
+            <div class="tw-mx-auto" style="max-width:var(--container-width)">
+                <div class="tw-flex tw-items-center">
+                    <div class="tw-w-36 tw-flex-shrink-0">
                         <div class="ub-cover-4-3 tw-rounded"
                              style="background-image:url({{$record['cover']}});"></div>
                     </div>
-                    <div class="c2">
-                        <h1 class="title animated fadeInUp">
+                    <div class="tw-pl-6">
+                        <h1 class="animated fadeInUp tw-text-2xl tw-font-bold tw-text-gray-900" style="font-family:var(--font-family-serif)">
                             {{$record['title']}}
                         </h1>
-                        <div class="sub-title animated fadeInUp">
+                        <div class="animated fadeInUp tw-mt-3 tw-text-base tw-text-gray-600 tw-leading-relaxed">
                             {{$record['summary']}}
                         </div>
                     </div>

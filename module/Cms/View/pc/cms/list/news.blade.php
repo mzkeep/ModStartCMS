@@ -6,19 +6,13 @@
 
 @section('bodyContent')
 
-    <div class="ub-content">
-        <div class="panel-a"
-             @if($cat['bannerBg'])
-             style="background-image:url({{\ModStart\Core\Assets\AssetsUtil::fix($cat['bannerBg'])}});"
-             @else
-             style="background-image:var(--color-primary-gradient-bg);"
-            @endif
-        >
-            <div class="box">
-                <h1 class="title animated fadeInUp">
+    <div class="tw-mb-2">
+        <div class="tw-px-10 tw-py-12" style="background-color:var(--color-primary-light-bg);background-image:radial-gradient(70%% 130%% at 10%% 0,var(--color-primary-soft) 0,transparent 58%%),radial-gradient(60%% 120%% at 100%% 100%%,var(--color-primary-glow) 0,transparent 62%%)">
+            <div class="tw-mx-auto" style="max-width:var(--container-width)">
+                <h1 class="animated fadeInUp tw-text-4xl tw-font-bold tw-text-gray-900" style="font-family:var(--font-family-serif)">
                     {{$cat['title']}}
                 </h1>
-                <div class="sub-title animated fadeInUp">
+                <div class="animated fadeInUp tw-mt-4 tw-text-base tw-text-gray-600 tw-leading-relaxed">
                     {{$cat['subTitle']}}
                 </div>
             </div>

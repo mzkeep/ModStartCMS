@@ -8,11 +8,10 @@
 
 @section('bodyContent')
 
-    <div class="ub-content">
-        <div class="panel-a"
-             style="background-image:var(--color-primary-gradient-bg);">
-            <div class="box">
-                <h1 class="title">
+    <div class="tw-mb-2">
+        <div class="tw-px-10 tw-py-12" style="background-color:var(--color-primary-light-bg);background-image:radial-gradient(70%% 130%% at 10%% 0,var(--color-primary-soft) 0,transparent 58%%),radial-gradient(60%% 120%% at 100%% 100%%,var(--color-primary-glow) 0,transparent 62%%)">
+            <div class="tw-mx-auto" style="max-width:var(--container-width)">
+                <h1 class="tw-text-4xl tw-font-bold tw-text-gray-900" style="font-family:var(--font-family-serif)">
                     <i class="iconfont icon-users"></i>
                     友情链接
                 </h1>
