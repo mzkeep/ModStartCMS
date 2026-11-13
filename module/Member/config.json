@@ -10,12 +10,6 @@
         "laravel9",
         "laravel13"
     ],
-    "types": [
-        "PC"
-    ],
-    "tags": [
-        "用户"
-    ],
     "require": [
         "Vendor:>=4.8.0"
     ],

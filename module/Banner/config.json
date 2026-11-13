@@ -5,16 +5,12 @@
         "laravel9",
         "laravel13"
     ],
-    "types": [
-        "PC",
-        "Mobile"
-    ],
     "require": [
         "Vendor:>=3.0.0"
     ],
     "modstartVersion": ">=6.0.0",
     "title": "通用轮播",
-    "version": "1.9.1",
+    "version": "1.10.0",
     "author": "官方",
     "description": "提供多位置轮播图片基础管理功能",
     "config": {

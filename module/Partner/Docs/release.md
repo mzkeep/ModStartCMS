@@ -1,12 +1,9 @@
-## [Unreleased]
+## 1.9.0 支持 Laravel 13 / PHP 8.5
 
-- 适配：首屏 / 图文区块由基础库 `content.less`（`.ub-content` `.panel-a` `.panel-b` `.item-basic` `.item-a~e`）改为页面内 `tw-` 工具类，字号、间距、层级保持一致；基础库该样式表已随本次改动移除（模块市场详情页背景图 / 标题颜色配置项不再生效）
-
-- 新增：模块 README 集成说明（module/Partner/README.md，其他系统集成先读此文件）
-- 优化：测试种子统一为单文件 Test/Seed.php
-- 新增：支持 Laravel 13 / PHP 8.5，config.json 环境声明新增 laravel13
+- 新增：支持 Laravel 13 / PHP 8.5 运行环境，在最新框架与 PHP 版本下可正常使用
 
 ---
+
 
 ## 1.8.2 多语言管理菜单显示优化
 

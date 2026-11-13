@@ -9,7 +9,6 @@
         "laravel9",
         "laravel13"
     ],
-    "tags": [],
     "version": "1.4.0",
     "author": "ModStart",
     "description": "提供基于head和body的统计代码配置",

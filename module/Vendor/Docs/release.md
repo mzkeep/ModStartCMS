@@ -1,3 +1,9 @@
+## [Unreleased]
+
+- 修复：测试基座的浏览器服务脚本（`src/Test/browser/browser-server.js`、`init.js`）在宿主项目 `package.json` 声明 `"type": "module"`（Laravel 13 / Vite 模板默认）时被当作 ESM 解析、`require` 报错导致截图与 UI 测试无法启动浏览器，新增 `src/Test/browser/package.json` 就近声明 `commonjs`
+
+---
+
 ## 5.5.0 新增浏览器一键安装向导，支持最新框架与 PHP 版本
 
 - 新增：新增浏览器安装向导，访问 install.php 即可按「环境检查 → 数据库与管理员账号配置 → 一键安装」完成部署，无需手工改配置文件

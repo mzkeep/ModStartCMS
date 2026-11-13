@@ -6,14 +6,8 @@
         "laravel9",
         "laravel13"
     ],
-    "types": [
-        "Admin"
-    ],
     "require": [
         "Vendor:>=1.5.0"
-    ],
-    "tags": [
-        "网站配置"
     ],
     "version": "1.7.1",
     "modstartVersion": ">=6.0.0",

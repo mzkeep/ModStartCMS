@@ -10,11 +10,5 @@
         "laravel9",
         "laravel13"
     ],
-    "types": [
-        "Arch"
-    ],
-    "tags": [
-        "基础组件"
-    ],
     "config": {}
 }

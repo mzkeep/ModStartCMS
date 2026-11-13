@@ -16,17 +16,10 @@
         "WordSpliter",
         "SiteMapManager"
     ],
-    "tags": [
-        "CMS",
-        "内容系统"
-    ],
-    "version": "4.2.0",
+    "version": "4.3.0",
     "modstartVersion": ">=6.0.0",
     "author": "ModStart",
     "description": "提供通用的动态模型内容管理系统",
     "providers": [],
-    "config": {},
-    "types": [
-        "PC"
-    ]
+    "config": {}
 }

@@ -9,13 +9,7 @@
         "laravel9",
         "laravel13"
     ],
-    "types": [
-        "Arch"
-    ],
-    "tags": [
-        "安全"
-    ],
-    "version": "1.4.3",
+    "version": "1.5.0",
     "author": "ModStart",
     "description": "提供智能验证码验证服务",
     "providers": [],

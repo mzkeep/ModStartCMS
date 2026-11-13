@@ -5,16 +5,12 @@
         "laravel9",
         "laravel13"
     ],
-    "types": [
-        "PC",
-        "Mobile"
-    ],
     "require": [
         "Vendor:>=3.0.0"
     ],
     "modstartVersion": ">=6.0.0",
     "title": "通用导航",
-    "version": "1.8.0",
+    "version": "1.9.0",
     "author": "官方",
     "description": "提供多位置的导航配置工具",
     "config": {

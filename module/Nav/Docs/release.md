@@ -1,13 +1,7 @@
-## [Unreleased]
+## 1.9.0 修复二级菜单渲染报错，支持 Laravel 13 / PHP 8.5
 
-- 新增：模块 README 集成说明（module/Nav/README.md，其他系统集成先读此文件）
-- 优化：截图命名统一为 `<设备前缀>.<页面>.png`（pc / pcFull / m / mFull，后台页面为 pc.）
-- 优化：模块预览图路径统一到 Temp/ScreenShotImage
-- 优化：多语言管理菜单显示优化
-- 优化：模块截图脚本适配统一截图工具链
-- 优化：测试种子统一为单文件 Test/Seed.php
-- 新增：支持 Laravel 13 / PHP 8.5，config.json 环境声明新增 laravel13
-- 修复：多级导航的子菜单缺少 `_attr` 属性，主题渲染二级菜单时报 Undefined index: _attr（MNav::all 递归补齐每一级）
+- 新增：支持 Laravel 13 / PHP 8.5 运行环境，在最新框架与 PHP 版本下可正常使用
+- 修复：多级导航在主题渲染二级菜单时报 Undefined index: _attr，导航数据现在会递归补齐每一级的 _attr 属性
 
 ---
 

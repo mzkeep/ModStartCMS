@@ -1,12 +1,9 @@
-## [Unreleased]
+## 1.3.0 支持 Laravel 13 / PHP 8.5
 
-- 新增：模块 README 集成说明（module/ContentBlock/README.md，其他系统集成先读此文件）
-- 优化：截图命名统一为 `<设备前缀>.<页面>.png`（pc / pcFull / m / mFull，后台页面为 pc.）
-- 优化：测试种子统一为单文件 module/ContentBlock/Test/Seed.php
-- 优化：预览截图脚本迁移到 module/ContentBlock/Test/ScreenShot.php，截图产物统一输出到 Temp/ScreenShotImage 目录
-- 新增：支持 Laravel 13 / PHP 8.5，config.json 环境声明新增 laravel13
+- 新增：支持 Laravel 13 / PHP 8.5 运行环境，在最新框架与 PHP 版本下可正常使用
 
 ---
+
 
 ## 1.2.1 多语言管理菜单显示优化
 

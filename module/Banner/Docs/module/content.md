@@ -110,3 +110,9 @@ class XxxBannerPositionBiz extends \Module\Banner\Biz\AbstractBannerPositionBiz
 如此便可在通用轮播管理的页面进行轮播的管理
 
 {ADMIN_MENUS}
+
+## 使用场景
+
+- 首页首屏轮播、活动位图片投放
+- 按位置（head / side / footer 等）插入不同广告位
+- 手机端与 PC 端分别配置轮播

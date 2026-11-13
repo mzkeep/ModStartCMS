@@ -4,20 +4,13 @@
     "require": [
         "Vendor:>=1.6.0"
     ],
-    "version": "1.4.0",
+    "version": "1.5.0",
     "author": "ModStart",
     "description": "魔众API短信发送配置",
     "env": [
         "laravel5",
         "laravel9",
         "laravel13"
-    ],
-    "types": [
-        "Arch"
-    ],
-    "tags": [
-        "短信",
-        "API驱动"
     ],
     "providers": [],
     "config": {},

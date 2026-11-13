@@ -1,6 +1,6 @@
-## [Unreleased]
+## 1.8.0 支持 Laravel 13 / PHP 8.5 运行环境
 
-- 新增：支持 Laravel 13 / PHP 8.5，config.json 环境声明新增 laravel13
+- 新增：支持 Laravel 13 / PHP 8.5 运行环境，在最新框架与 PHP 版本下可正常使用
 
 ---
 

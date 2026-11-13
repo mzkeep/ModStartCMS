@@ -76,7 +76,12 @@
                         <el-radio-button label="free"><i class="iconfont icon-gift" aria-hidden="true"></i> 免费</el-radio-button>
                         <el-radio-button label="fee"><i class="iconfont icon-cny" aria-hidden="true"></i> 付费</el-radio-button>
                     </el-radio-group>
-                    <el-checkbox v-model="search.isRecommend" border size="small">推荐</el-checkbox>
+                    <button type="button" class="pb-chip pb-chip--recommend"
+                            :class="{'pb-chip--active':search.isRecommend}"
+                            :aria-pressed="search.isRecommend?'true':'false'"
+                            @click="search.isRecommend=!search.isRecommend">
+                        <i class="iconfont icon-star" aria-hidden="true"></i> 推荐
+                    </button>
                 </div>
                 <div class="pb-store-toolbar-left" v-else>
                     <span class="pb-store-toolbar-hint">内置模块随系统发布，仅支持配置和升级</span>
@@ -90,6 +95,7 @@
                         <el-option label="名称" value="name"></el-option>
                     </el-select>
                     <el-input prefix-icon="el-icon-search"
+                              clearable
                               v-model="search.keywords"
                               size="small"
                               class="pb-search-input"
@@ -97,45 +103,67 @@
                 </div>
             </div>
             <div class="pb-store-filters" v-if="search.tab!=='system'">
-                <div class="pb-filter-row" v-if="categories.length>0">
-                    <span class="pb-filter-label">
-                        <i class="iconfont icon-category" aria-hidden="true"></i>分类
-                    </span>
-                    <div class="pb-filter-chips">
-                        <button type="button" class="pb-chip"
-                                :class="{'pb-chip--active':search.categoryId===0}"
-                                :aria-pressed="search.categoryId===0?'true':'false'"
-                                @click="search.categoryId=0">全部</button>
-                        <button type="button" class="pb-chip"
-                                v-for="(cat,catIndex) in visibleCategories" :key="'cat'+catIndex"
-                                :class="{'pb-chip--active':search.categoryId===cat.id}"
-                                :aria-pressed="search.categoryId===cat.id?'true':'false'"
-                                @click="search.categoryId=cat.id">
-                            {{ cat.title }}
-                        </button>
-                        <button type="button" class="pb-chip pb-chip--more"
-                                v-if="categories.length>categoryLimit"
-                                @click="categoryExpand=!categoryExpand">
-                            {{ categoryExpand ? '收起' : '更多 ' + (categories.length - categoryLimit) }}
-                            <i class="iconfont" :class="categoryExpand?'icon-up':'icon-down'" aria-hidden="true"></i>
-                        </button>
+                <div class="pb-filter-row pb-filter-row--main">
+                    <div class="pb-filter-group" v-if="topCategories.length>0">
+                        <span class="pb-filter-label">
+                            <i class="iconfont icon-category" aria-hidden="true"></i>分类
+                        </span>
+                        <div class="pb-filter-chips">
+                            <button type="button" class="pb-chip"
+                                    :class="{'pb-chip--active':!search.categoryPid}"
+                                    :aria-pressed="!search.categoryPid?'true':'false'"
+                                    @click="doCategorySelect(0)">全部分类</button>
+                            <button type="button" class="pb-chip"
+                                    v-for="(cat,catIndex) in visibleCategories" :key="'cat'+catIndex"
+                                    :class="{'pb-chip--active':search.categoryPid===cat.id}"
+                                    :aria-pressed="search.categoryPid===cat.id?'true':'false'"
+                                    @click="doCategorySelect(cat.id)">
+                                {{ cat.title }}
+                                <span class="pb-chip-count" v-if="cat.count">{{ cat.count }}</span>
+                            </button>
+                            <button type="button" class="pb-chip pb-chip--more"
+                                    v-if="topCategories.length>categoryLimit"
+                                    @click="categoryExpand=!categoryExpand">
+                                {{ categoryExpand ? '收起' : '更多 ' + (topCategories.length - categoryLimit) }}
+                                <i class="iconfont" :class="categoryExpand?'icon-up':'icon-down'" aria-hidden="true"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="pb-filter-group" v-if="types.length>0">
+                        <span class="pb-filter-label">
+                            <i class="iconfont icon-desktop" aria-hidden="true"></i>类型
+                        </span>
+                        <div class="pb-filter-chips">
+                            <button type="button" class="pb-chip"
+                                    :class="{'pb-chip--active':!search.type}"
+                                    :aria-pressed="!search.type?'true':'false'"
+                                    @click="search.type=''">全部类型</button>
+                            <button type="button" class="pb-chip"
+                                    v-for="(type,typeIndex) in types" :key="'type'+typeIndex"
+                                    :class="{'pb-chip--active':search.type===type.value}"
+                                    :aria-pressed="search.type===type.value?'true':'false'"
+                                    @click="search.type=type.value">
+                                {{ type.title }}
+                            </button>
+                        </div>
                     </div>
                 </div>
-                <div class="pb-filter-row" v-if="types.length>0">
+                <div class="pb-filter-row pb-filter-row--sub" v-if="childCategories.length>0">
                     <span class="pb-filter-label">
-                        <i class="iconfont icon-desktop" aria-hidden="true"></i>类型
+                        <i class="iconfont icon-list-alt" aria-hidden="true"></i>细分
                     </span>
                     <div class="pb-filter-chips">
-                        <button type="button" class="pb-chip"
-                                :class="{'pb-chip--active':!search.type}"
-                                :aria-pressed="!search.type?'true':'false'"
-                                @click="search.type=''">全部</button>
-                        <button type="button" class="pb-chip"
-                                v-for="(type,typeIndex) in types" :key="'type'+typeIndex"
-                                :class="{'pb-chip--active':search.type===type.value}"
-                                :aria-pressed="search.type===type.value?'true':'false'"
-                                @click="search.type=type.value">
-                            {{ type.title }}
+                        <button type="button" class="pb-chip pb-chip--sub"
+                                :class="{'pb-chip--active':!search.categoryId}"
+                                :aria-pressed="!search.categoryId?'true':'false'"
+                                @click="search.categoryId=0">全部细分</button>
+                        <button type="button" class="pb-chip pb-chip--sub"
+                                v-for="(child,childIndex) in childCategories" :key="'sub'+childIndex"
+                                :class="{'pb-chip--active':search.categoryId===child.id}"
+                                :aria-pressed="search.categoryId===child.id?'true':'false'"
+                                @click="search.categoryId=child.id">
+                            {{ child.title }}
+                            <span class="pb-chip-count" v-if="child.count">{{ child.count }}</span>
                         </button>
                     </div>
                 </div>
@@ -143,6 +171,15 @@
             <div class="pb-result-bar" v-if="!loading">
                 <span class="pb-result-count">共 <b>{{ total }}</b> 个模块</span>
                 <span v-if="search.tab==='upgradeable' && total>0" class="pb-result-hint">按需升级，升级前请先备份</span>
+                <div class="pb-result-tags" v-if="activeFilters.length>0">
+                    <button type="button" class="pb-result-tag"
+                            v-for="filter in activeFilters" :key="'filter-'+filter.key"
+                            :title="'移除 ' + filter.label"
+                            @click="doRemoveFilter(filter)">
+                        {{ filter.label }}
+                        <i class="iconfont icon-close" aria-hidden="true"></i>
+                    </button>
+                </div>
                 <a href="javascript:;" class="pb-result-clear" v-if="hasFilter" @click="doSearchReset()">清除筛选</a>
             </div>
             <div class="pb-module-grid" v-if="loading">
@@ -181,12 +218,17 @@
                         <div class="pb-card-cover">
                             <span class="pb-badge" v-if="moduleStatus(module)"
                                   :class="'pb-badge--' + moduleStatus(module).type">{{ moduleStatus(module).text }}</span>
+                            <span class="pb-price" v-if="!module._isSystem"
+                                  :class="{'pb-price--free':!module.isFee}">{{ modulePriceText(module) }}</span>
                             <img v-if="module.cover" class="pb-card-cover-img" :src="module.cover"
                                  :alt="module.title" loading="lazy" @error="doCoverError(module)"/>
                             <div v-else class="pb-card-cover-placeholder"
                                  :style="{background:coverColor(module.name)}">
                                 <i class="iconfont icon-cube" aria-hidden="true"></i>
                             </div>
+                            <span class="pb-card-cover-hint" v-if="isCardClickable(module)">
+                                查看详情 <i class="iconfont icon-angle-right" aria-hidden="true"></i>
+                            </span>
                         </div>
                         <div class="pb-card-info">
                             <div class="pb-card-title-row">
@@ -197,8 +239,6 @@
                                    :title="module.title">
                                     <span v-html="$highlight(module.title,search.keywords)"></span>
                                 </a>
-                                <span class="pb-price" v-if="!module._isSystem"
-                                      :class="{'pb-price--free':!module.isFee}">{{ modulePriceText(module) }}</span>
                             </div>
                             <div class="pb-card-desc" :title="module.description"
                                  v-html="$highlight(module.description,search.keywords)"></div>
@@ -259,7 +299,7 @@
                                         @click.stop="doDisable(module)">
                                     禁用
                                 </button>
-                                <button type="button" class="pb-action"
+                                <button type="button" class="pb-action pb-action--primary"
                                         v-if="module._isInstalled && !module._isEnabled"
                                         :data-tk-event="'ModuleStore,Enable,'+module.name"
                                         @click.stop="doEnable(module)">
@@ -296,99 +336,98 @@
                     <img class="tw-h-8" :src="$url.cdn('vendor/ModuleStore/image/logo_modstart.png')" alt="ModStart"/>
                 </a>
             </div>
-            <div v-if="!memberUser.id">
-                <div style="padding:1.875rem;">
-                    <div class="margin-bottom tw-font-bold">
-                        <i class="iconfont icon-code-alt" aria-hidden="true"></i>
-                        任意搭配市场的模块，让系统百变
+            <div v-if="!memberUser.id" class="pb-login-body">
+                <div class="pb-login-intro">
+                    <i class="iconfont icon-code-alt" aria-hidden="true"></i>
+                    登录 ModStart 账号后即可购买、安装市场模块
+                </div>
+                <div class="ub-form vertical">
+                    <div class="line margin-bottom">
+                        <div class="field">
+                            <label class="pb-login-label" for="pbLoginUsername">用户名</label>
+                            <input id="pbLoginUsername" type="text" class="form" v-model="memberLoginInfo.username"
+                                   @keyup="doSubmitCheck" placeholder="请输入用户名"/>
+                        </div>
                     </div>
-                    <div class="ub-form vertical">
-                        <div class="line margin-bottom">
-                            <div class="field">
-                                <input type="text" class="form" v-model="memberLoginInfo.username"
-                                       @keyup="doSubmitCheck" placeholder="输入用户名"/>
+                    <div class="line margin-bottom">
+                        <div class="field">
+                            <div class="pb-login-label-row">
+                                <label class="pb-login-label" for="pbLoginPassword">密码</label>
+                                <a class="pb-login-link" href="https://modstart.com/retrieve"
+                                   target="_blank" rel="noopener">忘记密码？</a>
+                            </div>
+                            <input id="pbLoginPassword" type="password" class="form"
+                                   v-model="memberLoginInfo.password"
+                                   @keyup="doSubmitCheck"
+                                   placeholder="请输入密码"/>
+                        </div>
+                    </div>
+                    <div class="line margin-bottom">
+                        <div class="field">
+                            <label class="pb-login-label" for="pbLoginCaptcha">验证码</label>
+                            <div class="pb-login-captcha">
+                                <input id="pbLoginCaptcha" type="text" class="form"
+                                       v-model="memberLoginInfo.captcha"
+                                       autocomplete="off" @keyup="doSubmitCheck"
+                                       placeholder="请输入图片验证码"/>
+                                <img class="pb-login-captcha-img" title="点击刷新验证码"
+                                     :src="memberLoginCaptchaImage"
+                                     alt="图片验证码"
+                                     @click="doMemberLoginCaptchaRefresh()"/>
                             </div>
                         </div>
-                        <div class="line margin-bottom">
-                            <div class="field">
-                                <input type="password" class="form" v-model="memberLoginInfo.password"
-                                       @keyup="doSubmitCheck"
-                                       placeholder="输入密码"/>
-                            </div>
+                    </div>
+                    <div class="line">
+                        <div class="field">
+                            <el-checkbox v-model="memberLoginInfo.agree" class="pb-login-agree">
+                                同意
+                                <a target="_blank"
+                                   href="https://modstart.com/article/module_agreement">《使用协议》</a>
+                                <a target="_blank" href="https://modstart.com/article/disclaimer">《免责声明》</a>
+                            </el-checkbox>
                         </div>
-                        <div class="line margin-bottom">
-                            <div class="field">
-                                <div class="row no-gutters">
-                                    <div class="col-8">
-                                        <input type="text" class="form" v-model="memberLoginInfo.captcha"
-                                               autocomplete="off" @keyup="doSubmitCheck"
-                                               placeholder="图片验证码"/>
-                                    </div>
-                                    <div class="col-4">
-                                        <img class="captcha" title="刷新验证" :src="memberLoginCaptchaImage"
-                                             alt="图片验证码"
-                                             @click="doMemberLoginCaptchaRefresh()"/>
-                                    </div>
-                                </div>
-                            </div>
+                    </div>
+                    <div class="line">
+                        <div class="field">
+                            <button type="submit" class="btn btn-primary btn-block btn-round"
+                                    @click="doMemberLoginSubmit()">
+                                登录
+                            </button>
                         </div>
-                        <div class="line">
-                            <div class="field">
-                                <el-checkbox v-model="memberLoginInfo.agree">
-                                    同意
-                                    <a target="_blank"
-                                       href="https://modstart.com/article/module_agreement">《使用协议》</a>
-                                    <a target="_blank" href="https://modstart.com/article/disclaimer">《免责声明》</a>
-                                </el-checkbox>
-                            </div>
-                        </div>
-                        <div class="line">
-                            <div class="field">
-                                <button type="submit" class="btn btn-primary btn-block btn-round"
-                                        @click="doMemberLoginSubmit()">
-                                    登录
-                                </button>
-                            </div>
-                        </div>
-                        <div class="line">
-                            <div class="field">
-                                <div class="tw-float-right">
-                                    <a href="javascript:;" style="color:#19B84D;" @click="doScanLogin()">
-                                        <i class="iconfont icon-wechat" aria-hidden="true"></i>
-                                        微信扫一扫
-                                    </a>
-                                </div>
+                    </div>
+                    <div class="line">
+                        <div class="field pb-login-footer">
+                            <span class="pb-login-footer-left">
                                 还没有账号？<a href="https://modstart.com" target="_blank">立即注册</a>
-                            </div>
+                            </span>
+                            <a class="pb-login-wechat" href="javascript:;" @click="doScanLogin()">
+                                <i class="iconfont icon-wechat" aria-hidden="true"></i>
+                                微信扫一扫
+                            </a>
                         </div>
                     </div>
                 </div>
             </div>
-            <div v-else>
-                <div>
-                    <div
-                        class="tw-bg-white tw-rounded-sm tw-mb-2 tw-box tw-px-5 tw-py-3 tw-mb-3 tw-flex tw-items-center tw-zoom-in">
-                        <div class="tw-w-10 tw-h-10 tw-flex-none tw-image-fit tw-rounded-full tw-overflow-hidden">
-                            <div class="circle tw-border tw-border-gray-200 tw-border-solid tw-shadow ub-cover-1-1"
-                                 :style="{backgroundImage:`url(${memberUser.avatar||'/asset/image/avatar.svg'})`}"></div>
-                        </div>
-                        <div class="tw-ml-4 tw-mr-auto">
-                            <div class="tw-font-medium">{{ memberUser.username || '' }}</div>
-                        </div>
-                        <div>
-                            <a href="javascript:;" @click="doMemberUserLogout()">退出</a>
-                        </div>
+            <div v-else class="pb-member-body">
+                <div class="pb-member-card">
+                    <div class="pb-member-avatar"
+                         :style="{backgroundImage:`url(${memberUser.avatar||'/asset/image/avatar.svg'})`}"></div>
+                    <div class="pb-member-info">
+                        <div class="pb-member-name">{{ memberUser.username || '' }}</div>
+                        <div class="pb-member-desc">已登录 ModStart 市场账号</div>
                     </div>
-                    <div class="tw-p-4">
-                        <a class="btn btn-round" href="https://modstart.com/member_ms_module_license" target="_blank">
-                            <i class="iconfont icon-lock" aria-hidden="true"></i>
-                            已授权的模块
-                        </a>
-                        <a class="btn btn-round" href="https://modstart.com/developer" target="_blank">
-                            <i class="iconfont icon-code" aria-hidden="true"></i>
-                            成为模块开发者
-                        </a>
-                    </div>
+                    <button type="button" class="pb-member-logout" @click="doMemberUserLogout()">退出登录</button>
+                </div>
+                <div class="pb-member-actions">
+                    <a class="pb-member-action pb-member-action--primary"
+                       href="https://modstart.com/member_ms_module_license" target="_blank" rel="noopener">
+                        <i class="iconfont icon-lock" aria-hidden="true"></i>
+                        已授权的模块
+                    </a>
+                    <a class="pb-member-action" href="https://modstart.com/developer" target="_blank" rel="noopener">
+                        <i class="iconfont icon-code" aria-hidden="true"></i>
+                        成为模块开发者
+                    </a>
                 </div>
             </div>
         </el-dialog>
@@ -421,32 +460,51 @@
         <el-dialog :visible.sync="installVersionDialogShow"
                    :close-on-press-escape="false"
                    :close-on-click-modal="false"
-                   append-to-body>
+                   append-to-body
+                   custom-class="pb-version-dialog">
             <div slot="title">
-                <div class="ub-text-bold ub-text-primary" v-if="installVersionModule">
+                <div class="pb-dialog-title" v-if="installVersionModule">
                     <i class="iconfont icon-code" aria-hidden="true"></i>
-                    安装 {{ installVersionModule.title }} 其他版本
+                    <span>选择版本</span>
+                    <span class="pb-dialog-title-sub">{{ installVersionModule.title }}</span>
                 </div>
             </div>
             <div v-if="installVersionModule">
-                <table class="ub-table tw-w-full tw-font-mono">
+                <table class="pb-version-table">
+                    <thead>
+                    <tr>
+                        <th class="pb-version-col-version">版本</th>
+                        <th>更新说明</th>
+                        <th class="pb-version-col-time">发布时间</th>
+                        <th class="pb-version-col-action">操作</th>
+                    </tr>
+                    </thead>
                     <tbody>
-                    <tr v-for="(v,vIndex) in installVersionReleases">
-                        <td width="100">v{{ v.version }}</td>
-                        <td>
+                    <tr v-for="(v,vIndex) in installVersionReleases" :key="'ver'+vIndex"
+                        :class="{'pb-version-row--latest':vIndex===0}">
+                        <td class="pb-version-col-version">
+                            <span class="pb-version-no">v{{ v.version }}</span>
+                            <span class="pb-version-tag" v-if="vIndex===0">最新</span>
                             <span class="ub-tag warning" v-if="v.status==='preview'">预览</span>
-                            {{ v.feature }}
                         </td>
-                        <td width="100">{{ v.time }}</td>
-                        <td>
-                            <a href="javascript:;" @click="doInstallVersionSubmit(installVersionModule,v.version)">
+                        <td class="pb-version-feature" :title="v.feature">
+                            <span class="pb-version-feature-text">{{ v.feature }}</span>
+                        </td>
+                        <td class="pb-version-col-time">{{ v.time }}</td>
+                        <td class="pb-version-col-action">
+                            <button type="button" class="pb-version-install"
+                                    @click="doInstallVersionSubmit(installVersionModule,v.version)">
                                 <i class="iconfont icon-plus" aria-hidden="true"></i>
                                 安装
-                            </a>
+                            </button>
                         </td>
                     </tr>
                     </tbody>
                 </table>
+                <div class="pb-version-tip">
+                    <i class="iconfont icon-warning" aria-hidden="true"></i>
+                    旧版本可能不兼容当前系统，建议使用最新版
+                </div>
             </div>
         </el-dialog>
         <el-dialog :visible.sync="localUninstallChoiceShow"
@@ -507,11 +565,16 @@ export default {
             categoryExpand: false,
             categoryLimit: 8,
             page: 1,
+            // 每页数量 = 栅格列数 × 行数，随窗口宽度动态计算，保证最后一行不留空位
             pageSize: 24,
+            pageRows: 6,
+            gridColumns: 4,
             search: {
                 tab: MS.url.getQuery('tab', 'store'),
                 priceType: 'all',
                 isRecommend: false,
+                // 一级分类（产品线）与二级分类（具体分类）
+                categoryPid: 0,
                 categoryId: 0,
                 type: '',
                 keywords: '',
@@ -558,6 +621,13 @@ export default {
                 this.doLoad()
             },
             deep: true
+        },
+        // 列数变化后每页数量跟着变，当前页超出范围时回退到最后一页
+        pageSize() {
+            const maxPage = Math.max(1, Math.ceil(this.total / this.pageSize))
+            if (this.page > maxPage) {
+                this.page = maxPage
+            }
         },
         // any filter change goes back to the first page
         'search.tab'() {
@@ -636,8 +706,11 @@ export default {
                         if (!module.isFee) return false
                         break
                 }
-                if (this.search.categoryId) {
-                    if (module.categoryId !== this.search.categoryId) return false
+                const categoryFilterId = this.search.categoryId || this.search.categoryPid
+                if (categoryFilterId) {
+                    // 分类支持两级：选一级时包含其所有子分类
+                    const categoryIds = this.categoryTreeIds(categoryFilterId)
+                    if (categoryIds.indexOf(module.categoryId) < 0) return false
                 }
                 if (keywords) {
                     const fields = [module.title, module.name, module.description]
@@ -683,14 +756,25 @@ export default {
             const start = (this.page - 1) * this.pageSize
             return this.sortedModules.slice(start, start + this.pageSize)
         },
+        topCategories() {
+            // 服务端返回标准分类树（_child）时取一级；老服务端返回扁平列表时全部视为一级
+            const tops = this.categories.filter(c => !c.pid)
+            return tops.length ? tops : this.categories
+        },
+        childCategories() {
+            if (!this.search.categoryPid) return []
+            const top = this.categories.filter(c => c.id === this.search.categoryPid)[0]
+            return (top && top._child) || []
+        },
         visibleCategories() {
-            if (this.categoryExpand || this.categories.length <= this.categoryLimit) {
-                return this.categories
+            const tops = this.topCategories
+            if (this.categoryExpand || tops.length <= this.categoryLimit) {
+                return tops
             }
-            const list = this.categories.slice(0, this.categoryLimit)
-            // keep the selected category visible when it is collapsed away
-            if (this.search.categoryId) {
-                const selected = this.categories.filter(c => c.id === this.search.categoryId)
+            const list = tops.slice(0, this.categoryLimit)
+            // 选中的一级分类被折叠时仍然显示，避免筛选状态丢失
+            if (this.search.categoryPid) {
+                const selected = tops.filter(c => c.id === this.search.categoryPid)
                 if (selected.length && list.indexOf(selected[0]) < 0) {
                     return list.concat(selected[0])
                 }
@@ -700,19 +784,96 @@ export default {
         hasFilter() {
             return this.search.priceType !== 'all'
                 || this.search.isRecommend
+                || !!this.search.categoryPid
                 || !!this.search.categoryId
                 || !!this.search.type
                 || !!this.search.keywords
+        },
+        // 已选筛选条件，结果栏回显并可单条移除
+        activeFilters() {
+            const list = []
+            if (this.search.priceType === 'free') list.push({key: 'priceType', label: '免费'})
+            if (this.search.priceType === 'fee') list.push({key: 'priceType', label: '付费'})
+            if (this.search.isRecommend) list.push({key: 'isRecommend', label: '推荐'})
+            if (this.search.categoryPid) {
+                const top = this.topCategories.filter(c => c.id === this.search.categoryPid)[0]
+                if (top) list.push({key: 'categoryPid', label: top.title})
+            }
+            if (this.search.categoryId) {
+                const child = this.childCategories.filter(c => c.id === this.search.categoryId)[0]
+                if (child) list.push({key: 'categoryId', label: child.title})
+            }
+            if (this.search.type) {
+                const type = this.types.filter(t => t.value === this.search.type)[0]
+                list.push({key: 'type', label: type ? type.title : this.search.type})
+            }
+            const keywords = (this.search.keywords || '').trim()
+            if (keywords) list.push({key: 'keywords', label: '搜索：' + keywords})
+            return list
         },
     },
     mounted() {
         this.doLoad()
         this.doLoadStore()
+        this.$nextTick(() => {
+            this.doSyncGridColumns()
+        })
+        window.addEventListener('resize', this.doSyncGridColumns)
         setInterval(() => {
             this.commandDialogRunElapse = parseInt(((new Date()).getTime() - this.commandDialogRunStart) / 1000)
         }, 1000)
     },
+    beforeDestroy() {
+        window.removeEventListener('resize', this.doSyncGridColumns)
+    },
     methods: {
+        // 按当前栅格列数计算每页数量，保证最后一行排满
+        doSyncGridColumns() {
+            const grid = this.$el.querySelector('.pb-module-grid')
+            if (!grid) {
+                return
+            }
+            const template = window.getComputedStyle(grid).gridTemplateColumns || ''
+            // 未完成布局时可能返回 none，此时跳过，避免误判为单列
+            if (!template || template === 'none') {
+                return
+            }
+            const columns = template.split(' ').filter(v => !!v).length
+            if (columns > 0 && columns !== this.gridColumns) {
+                this.gridColumns = columns
+                // 多列时按「列数 × 行数」对齐，避免最后一行缺卡片；单列/双列保持每页 24 个
+                this.pageSize = columns >= 3 ? columns * this.pageRows : 24
+            }
+        },
+        // 分类树节点（含所有子孙）的 id 集合，用于「选一级分类包含其子分类」
+        categoryTreeIds(categoryId) {
+            const find = (nodes) => {
+                for (let i = 0; i < nodes.length; i++) {
+                    if (nodes[i].id === categoryId) return nodes[i]
+                    if (nodes[i]._child && nodes[i]._child.length) {
+                        const hit = find(nodes[i]._child)
+                        if (hit) return hit
+                    }
+                }
+                return null
+            }
+            const node = find(this.categories)
+            if (!node) return [categoryId]
+            const ids = []
+            const walk = (nodes) => {
+                for (let i = 0; i < nodes.length; i++) {
+                    ids.push(nodes[i].id)
+                    if (nodes[i]._child && nodes[i]._child.length) walk(nodes[i]._child)
+                }
+            }
+            walk([node])
+            return ids
+        },
+        doCategorySelect(categoryId) {
+            this.search.categoryPid = categoryId || 0
+            // 切换一级分类时清空二级分类选择
+            this.search.categoryId = 0
+        },
         versionCompare(left, right) {
             if (!left || !right) {
                 return 0
@@ -772,8 +933,9 @@ export default {
             if (!module.isFee) {
                 return '免费'
             }
+            // 价格统一只显示金额，不显示「/年」等计费周期
             if (module.priceYearEnable && module.priceYear) {
-                return '¥' + this.formatPrice(module.priceYear) + ' / 年'
+                return '¥' + this.formatPrice(module.priceYear)
             }
             if (module.priceSuperEnable && module.priceSuper) {
                 return '¥' + this.formatPrice(module.priceSuper)
@@ -833,9 +995,33 @@ export default {
         doSearchReset() {
             this.search.priceType = 'all'
             this.search.isRecommend = false
+            this.search.categoryPid = 0
             this.search.categoryId = 0
             this.search.type = ''
             this.search.keywords = ''
+        },
+        // 结果栏单条筛选移除
+        doRemoveFilter(filter) {
+            switch (filter.key) {
+                case 'priceType':
+                    this.search.priceType = 'all'
+                    break
+                case 'isRecommend':
+                    this.search.isRecommend = false
+                    break
+                case 'categoryPid':
+                    this.doCategorySelect(0)
+                    break
+                case 'categoryId':
+                    this.search.categoryId = 0
+                    break
+                case 'type':
+                    this.search.type = ''
+                    break
+                case 'keywords':
+                    this.search.keywords = ''
+                    break
+            }
         },
         doStoreRequest(url, data, cbSuccess, cbError) {
             const cbErrorDefault = (res) => {
@@ -1217,7 +1403,400 @@ export default {
 
 <style lang="less">
 .pb-member-info-dialog {
-    max-width: 22.5rem;
+    max-width: 24rem;
+}
+
+.pb-member-info-dialog .el-dialog__body {
+    padding: 1rem 1.5rem 1.5rem;
+}
+
+/* ---- dialog title ---- */
+.pb-dialog-title {
+    display: flex;
+    align-items: center;
+    gap: .375rem;
+    font-weight: 600;
+    color: var(--color-heading, #101828);
+}
+
+.pb-dialog-title .iconfont {
+    color: var(--color-primary, #2F6BFF);
+}
+
+.pb-dialog-title-sub {
+    font-weight: 400;
+    color: var(--color-tertiary, #667085);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* ---- install version dialog ---- */
+.pb-version-dialog {
+    width: 46rem;
+    max-width: calc(100vw - 2rem);
+}
+
+.pb-version-dialog .el-dialog__body {
+    padding: .5rem 1.5rem 1.25rem;
+}
+
+.pb-version-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: .8125rem;
+}
+
+.pb-version-table th {
+    padding: .5rem .75rem;
+    background: var(--color-body-block-bg, #F2F4F7);
+    border-bottom: 1px solid var(--color-body-line, #EAECF0);
+    font-size: .75rem;
+    font-weight: 500;
+    color: var(--color-tertiary, #667085);
+    text-align: left;
+    white-space: nowrap;
+}
+
+.pb-version-table th:first-child {
+    border-top-left-radius: var(--size-radius-xs, .375rem);
+}
+
+.pb-version-table th:last-child {
+    border-top-right-radius: var(--size-radius-xs, .375rem);
+    text-align: right;
+}
+
+.pb-version-table td {
+    padding: .625rem .75rem;
+    border-bottom: 1px solid var(--color-body-block-bg, #F2F4F7);
+    color: var(--color-text, #344054);
+    vertical-align: middle;
+}
+
+.pb-version-table tbody tr {
+    transition: background-color .15s var(--ease-out, ease);
+}
+
+.pb-version-table tbody tr:hover td {
+    background: var(--color-primary-light-bg, #EDF3FF);
+}
+
+.pb-version-row--latest td {
+    background: rgba(47, 107, 255, .04);
+}
+
+.pb-version-col-version {
+    width: 9rem;
+    white-space: nowrap;
+}
+
+.pb-version-col-time {
+    width: 7rem;
+    white-space: nowrap;
+    color: var(--color-tertiary, #667085);
+}
+
+.pb-version-col-action {
+    width: 5.5rem;
+    text-align: right;
+}
+
+.pb-version-no {
+    font-family: var(--font-family-mono, monospace);
+    font-weight: 500;
+    color: var(--color-heading, #101828);
+}
+
+.pb-version-tag {
+    display: inline-block;
+    margin-left: .375rem;
+    padding: 0 .3125rem;
+    border-radius: .25rem;
+    background: var(--color-primary-light-bg, #EDF3FF);
+    font-size: .6875rem;
+    line-height: 1.125rem;
+    color: var(--color-primary-dark, #1D51E0);
+}
+
+.pb-version-feature {
+    color: var(--color-tertiary, #667085);
+}
+
+/* 说明列最多两行，避免长文案撑高行；不能用 td 自身做 line-clamp（会破坏表格布局） */
+.pb-version-feature-text {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow: hidden;
+    overflow-wrap: anywhere;
+}
+
+.pb-version-install {
+    display: inline-flex;
+    align-items: center;
+    gap: .125rem;
+    height: 1.875rem;
+    padding: 0 .75rem;
+    border: 1px solid var(--color-body-line, #EAECF0);
+    border-radius: var(--size-radius-xs, .375rem);
+    background: #fff;
+    font: inherit;
+    font-size: .75rem;
+    color: var(--color-body-block, #475467);
+    cursor: pointer;
+    white-space: nowrap;
+    transition: color .15s var(--ease-out, ease), border-color .15s var(--ease-out, ease),
+        background-color .15s var(--ease-out, ease);
+}
+
+.pb-version-install:hover {
+    border-color: var(--color-primary, #2F6BFF);
+    background: var(--color-primary-light-bg, #EDF3FF);
+    color: var(--color-primary, #2F6BFF);
+}
+
+.pb-version-install:focus-visible {
+    outline: 2px solid var(--color-focus-ring, rgba(47, 107, 255, .4));
+    outline-offset: 1px;
+}
+
+.pb-version-tip {
+    display: flex;
+    align-items: center;
+    gap: .375rem;
+    margin-top: .75rem;
+    padding: .5rem .625rem;
+    border-radius: var(--size-radius-xs, .375rem);
+    background: var(--color-warning-light, #FFFAEB);
+    font-size: .75rem;
+    color: var(--color-warning-dark, #B54708);
+}
+
+/* ---- member login dialog ---- */
+.pb-login-intro {
+    display: flex;
+    align-items: center;
+    gap: .375rem;
+    margin-bottom: 1rem;
+    font-size: .8125rem;
+    color: var(--color-tertiary, #667085);
+}
+
+.pb-login-intro .iconfont {
+    color: var(--color-primary, #2F6BFF);
+}
+
+/* SUI 默认把 .ub-form .field label 渲染成胶囊选项，这里恢复为普通字段标签 */
+.ub-form .line .field label.pb-login-label,
+.ub-form .line .field label.pb-login-label:hover {
+    display: block;
+    width: auto;
+    margin: 0 0 .375rem;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: none;
+    font-size: .75rem;
+    font-weight: 500;
+    color: var(--color-body-block, #475467);
+    cursor: default;
+    transition: none;
+}
+
+.pb-login-label-row {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+}
+
+.pb-login-label-row .pb-login-label {
+    margin-bottom: .375rem;
+}
+
+.pb-login-link {
+    font-size: .8125rem;
+}
+
+/* 协议勾选框加大热区与尺寸，移动端也容易点中 */
+.pb-login-agree.el-checkbox {
+    display: flex;
+    align-items: center;
+    padding: .375rem 0;
+    margin-right: 0;
+}
+
+.pb-login-agree .el-checkbox__inner {
+    width: 1rem;
+    height: 1rem;
+}
+
+.pb-login-agree .el-checkbox__inner::after {
+    left: .3125rem;
+    top: .0625rem;
+    width: .25rem;
+    height: .5rem;
+}
+
+.pb-login-agree .el-checkbox__label {
+    line-height: 1.375rem;
+    white-space: normal;
+}
+
+.pb-login-captcha {
+    display: flex;
+    align-items: stretch;
+    gap: .5rem;
+}
+
+.pb-login-captcha .form {
+    flex: 1;
+    min-width: 0;
+}
+
+.pb-login-captcha-img {
+    flex: none;
+    width: auto;
+    min-width: 5.5rem;
+    height: 2rem;
+    border: 1px solid var(--color-body-line, #EAECF0);
+    border-radius: var(--size-radius-xs, .375rem);
+    background: #fff;
+    object-fit: contain;
+    cursor: pointer;
+}
+
+.pb-login-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: .5rem;
+    font-size: .8125rem;
+    color: var(--color-tertiary, #667085);
+}
+
+.pb-login-wechat {
+    display: inline-flex;
+    align-items: center;
+    gap: .25rem;
+    color: #19B84D;
+    white-space: nowrap;
+}
+
+.pb-login-wechat:hover {
+    color: #128A38;
+}
+
+/* ---- member info dialog ---- */
+.pb-member-card {
+    display: flex;
+    align-items: center;
+    gap: .75rem;
+    padding: .75rem;
+    border: 1px solid var(--color-body-line, #EAECF0);
+    border-radius: var(--size-radius-sm, .5rem);
+    background: var(--color-body-block-bg, #F2F4F7);
+}
+
+.pb-member-avatar {
+    flex: none;
+    width: 3rem;
+    height: 3rem;
+    border: 1px solid var(--color-body-line, #EAECF0);
+    border-radius: 50%;
+    background-color: #fff;
+    background-size: cover;
+    background-position: center;
+}
+
+.pb-member-info {
+    flex: 1;
+    min-width: 0;
+}
+
+.pb-member-name {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-weight: 600;
+    color: var(--color-heading, #101828);
+}
+
+.pb-member-desc {
+    margin-top: .125rem;
+    font-size: .75rem;
+    color: var(--color-tertiary, #667085);
+}
+
+.pb-member-logout {
+    flex: none;
+    height: 1.875rem;
+    padding: 0 .75rem;
+    border: 1px solid var(--color-tertiary-light, #D0D5DD);
+    border-radius: var(--size-radius-xs, .375rem);
+    background: #fff;
+    font: inherit;
+    font-size: .75rem;
+    color: var(--color-body-block, #475467);
+    cursor: pointer;
+    white-space: nowrap;
+    transition: color .15s var(--ease-out, ease), border-color .15s var(--ease-out, ease);
+}
+
+.pb-member-logout:hover {
+    border-color: var(--color-danger, #F04438);
+    color: var(--color-danger, #F04438);
+}
+
+.pb-member-logout:focus-visible {
+    outline: 2px solid var(--color-focus-ring, rgba(47, 107, 255, .4));
+    outline-offset: 1px;
+}
+
+.pb-member-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: .5rem;
+    margin-top: .75rem;
+}
+
+.pb-member-action {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: .375rem;
+    height: 2.25rem;
+    padding: 0 .5rem;
+    border: 1px solid var(--color-body-line, #EAECF0);
+    border-radius: var(--size-radius-sm, .5rem);
+    background: #fff;
+    font-size: .8125rem;
+    color: var(--color-body-block, #475467);
+    white-space: nowrap;
+    transition: color .15s var(--ease-out, ease), border-color .15s var(--ease-out, ease),
+        background-color .15s var(--ease-out, ease);
+}
+
+.pb-member-action:hover {
+    border-color: var(--color-primary, #2F6BFF);
+    color: var(--color-primary, #2F6BFF);
+}
+
+.pb-member-action--primary {
+    border-color: var(--color-primary, #2F6BFF);
+    background: var(--color-primary-light-bg, #EDF3FF);
+    font-weight: 500;
+    color: var(--color-primary-dark, #1D51E0);
+}
+
+.pb-member-action--primary:hover {
+    background: var(--color-primary-soft, rgba(47, 107, 255, .1));
+    color: var(--color-primary-dark, #1D51E0);
+}
+
+.pb-member-action:focus-visible {
+    outline: 2px solid var(--color-focus-ring, rgba(47, 107, 255, .4));
+    outline-offset: 1px;
 }
 
 /* ---- module store layout ---- */
@@ -1249,6 +1828,7 @@ export default {
 .pb-store-tabs {
     flex: 1;
     min-width: 0;
+    position: relative;
 }
 
 .pb-store-tabs .el-tabs__header {
@@ -1267,6 +1847,27 @@ export default {
 
 .pb-store-tabs .el-tabs__item .iconfont {
     margin-right: .125rem;
+}
+
+/* 窄屏：tab 改为横向滚动，隐藏 Element 的左右翻页箭头 */
+.pb-store-tabs .el-tabs__nav-wrap.is-scrollable {
+    padding: 0;
+}
+
+.pb-store-tabs .el-tabs__nav-prev,
+.pb-store-tabs .el-tabs__nav-next {
+    display: none;
+}
+
+.pb-store-tabs .el-tabs__nav-scroll {
+    overflow-x: auto;
+    overflow-y: hidden;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+}
+
+.pb-store-tabs .el-tabs__nav-scroll::-webkit-scrollbar {
+    display: none;
 }
 
 .pb-store-head-extra {
@@ -1343,6 +1944,26 @@ export default {
     padding: .125rem 0;
 }
 
+/* 分类与类型合并到同一行，空间不足自动换行 */
+.pb-filter-row--main {
+    flex-wrap: wrap;
+    gap: .25rem 1.25rem;
+}
+
+.pb-filter-group {
+    display: flex;
+    align-items: flex-start;
+    gap: .5rem;
+    min-width: 0;
+}
+
+/* 推荐按钮与分类 chip 形态统一 */
+.pb-chip--recommend {
+    display: inline-flex;
+    align-items: center;
+    gap: .25rem;
+}
+
 .pb-filter-label {
     flex: none;
     width: 3.5rem;
@@ -1400,6 +2021,32 @@ export default {
     color: var(--color-tertiary, #667085);
 }
 
+/* 分类数量角标：融入 chip 内，不做成独立色块 */
+.pb-chip-count {
+    display: inline-block;
+    margin-left: .25rem;
+    font-size: .6875rem;
+    line-height: 1rem;
+    color: inherit;
+    opacity: .65;
+}
+
+/* 二级分类行：缩进弱化，体现与一级分类的层级关系 */
+.pb-filter-row--sub {
+    padding-top: 0;
+}
+
+.pb-filter-row--sub .pb-filter-label {
+    font-size: .75rem;
+    opacity: .85;
+}
+
+.pb-chip--sub {
+    height: 1.5rem;
+    line-height: 1.375rem;
+    font-size: .75rem;
+}
+
 .pb-chip:focus-visible {
     outline: 2px solid var(--color-focus-ring, rgba(47, 107, 255, .4));
     outline-offset: 1px;
@@ -1428,10 +2075,52 @@ export default {
     margin-left: auto;
 }
 
+/* 已选条件回显 */
+.pb-result-tags {
+    display: flex;
+    align-items: center;
+    gap: .375rem;
+    flex-wrap: wrap;
+}
+
+.pb-result-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: .25rem;
+    height: 1.375rem;
+    padding: 0 .5rem;
+    border: 1px solid var(--color-primary-light-bg, #EDF3FF);
+    border-radius: 1rem;
+    background: var(--color-primary-light-bg, #EDF3FF);
+    font: inherit;
+    font-size: .75rem;
+    color: var(--color-primary-dark, #1D51E0);
+    cursor: pointer;
+    white-space: nowrap;
+}
+
+.pb-result-tag:hover {
+    border-color: var(--color-primary, #2F6BFF);
+}
+
+.pb-result-tag .iconfont {
+    font-size: .625rem;
+    opacity: .7;
+}
+
+.pb-result-tag:hover .iconfont {
+    opacity: 1;
+}
+
+.pb-result-tag:focus-visible {
+    outline: 2px solid var(--color-focus-ring, rgba(47, 107, 255, .4));
+    outline-offset: 1px;
+}
+
 /* ---- card grid ---- */
 .pb-module-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(20rem, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(19rem, 1fr));
     gap: 1rem;
     padding: 0 .75rem .75rem;
 }
@@ -1439,10 +2128,11 @@ export default {
 .pb-module-card {
     display: flex;
     flex-direction: column;
-    padding: .75rem;
+    padding: 0;
+    overflow: hidden;
     background: #fff;
     border: 1px solid var(--color-body-line, #EAECF0);
-    border-radius: .5rem;
+    border-radius: var(--size-radius-sm, .5rem);
     cursor: pointer;
     transition: box-shadow .18s ease, border-color .18s ease, transform .18s ease;
 }
@@ -1455,7 +2145,7 @@ export default {
 
 .pb-module-card--skeleton {
     cursor: default;
-    min-height: 9.25rem;
+    min-height: 17rem;
 }
 
 .pb-module-card--skeleton:hover {
@@ -1486,46 +2176,86 @@ export default {
 
 .pb-card-main {
     display: flex;
-    align-items: flex-start;
-    gap: .75rem;
+    flex-direction: column;
+    flex: 1;
     min-width: 0;
 }
 
+/* 应用市场式大封面：全宽 16:9，padding-top 兼容旧浏览器 */
 .pb-card-cover {
     position: relative;
-    flex: none;
-    width: 6rem;
-    height: 4rem;
-    border-radius: .375rem;
+    width: 100%;
+    height: 0;
+    padding-top: 56.25%;
     overflow: hidden;
     background: var(--color-body-block-bg, #F2F4F7);
 }
 
 .pb-card-cover-img {
+    position: absolute;
+    top: 0;
+    left: 0;
     display: block;
     width: 100%;
     height: 100%;
     object-fit: cover;
+    transition: transform .32s var(--ease-out, cubic-bezier(.16, 1, .3, 1));
+}
+
+.pb-module-card:hover .pb-card-cover-img {
+    transform: scale(1.04);
 }
 
 .pb-card-cover-placeholder {
+    position: absolute;
+    top: 0;
+    left: 0;
     display: flex;
     align-items: center;
     justify-content: center;
     width: 100%;
     height: 100%;
-    font-size: 1.5rem;
+    font-size: 2rem;
     color: #fff;
     background: linear-gradient(135deg, #93B4FF, #5B8CFF);
+}
+
+/* 整卡可点击的提示：居中胶囊，避免遮挡截图内容 */
+.pb-card-cover-hint {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    z-index: 3;
+    display: inline-flex;
+    align-items: center;
+    gap: .25rem;
+    height: 2rem;
+    padding: 0 .75rem;
+    border-radius: 1rem;
+    font-size: .75rem;
+    color: #fff;
+    white-space: nowrap;
+    background: rgba(16, 24, 40, .72);
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(.96);
+    transition: opacity .18s var(--ease-out, cubic-bezier(.16, 1, .3, 1)),
+        transform .18s var(--ease-out, cubic-bezier(.16, 1, .3, 1));
+    pointer-events: none;
+}
+
+.pb-module-card:hover .pb-card-cover-hint,
+.pb-module-card:focus-within .pb-card-cover-hint {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
 }
 
 .pb-badge {
     position: absolute;
     top: 0;
     left: 0;
-    z-index: 1;
+    z-index: 2;
     padding: .25rem .375rem;
-    border-radius: .375rem 0 .375rem 0;
+    border-radius: 0 0 .375rem 0;
     font-size: .6875rem;
     line-height: 1;
     font-weight: 500;
@@ -1545,21 +2275,21 @@ export default {
 }
 
 .pb-badge--muted {
-    background: rgba(16, 24, 40, .55);
+    background: rgba(16, 24, 40, .78);
 }
 
 .pb-card-info {
     display: flex;
     flex-direction: column;
-    gap: .25rem;
+    gap: .375rem;
     flex: 1;
     min-width: 0;
+    padding: .75rem .75rem 0;
 }
 
 .pb-card-title-row {
     display: flex;
-    align-items: center;
-    justify-content: space-between;
+    align-items: flex-start;
     gap: .375rem;
     min-width: 0;
 }
@@ -1567,31 +2297,42 @@ export default {
 .pb-card-title {
     flex: 1 1 auto;
     min-width: 0;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
     overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+    font-size: .875rem;
+    line-height: 1.375rem;
     font-weight: 600;
     color: var(--color-body-block, #344054);
+    overflow-wrap: anywhere;
 }
 
 .pb-card-title:hover {
     color: var(--color-primary, #2F6BFF);
 }
 
+/* 价格浮层：白底 + 描边，保证落在任何封面上都可读 */
 .pb-price {
-    flex: none;
-    margin-left: .125rem;
-    padding: 0 .375rem;
-    border-radius: .25rem;
+    position: absolute;
+    top: .5rem;
+    right: .5rem;
+    z-index: 2;
+    padding: 0 .5rem;
+    border: 1px solid rgba(16, 24, 40, .08);
+    border-radius: 1rem;
     font-size: .75rem;
-    line-height: 1.25rem;
+    line-height: 1.375rem;
+    font-weight: 500;
     white-space: nowrap;
-    background: var(--color-primary-light-bg, #EDF3FF);
+    background: #fff;
     color: var(--color-primary-dark, #1D51E0);
+    box-shadow: 0 1px 3px rgba(16, 24, 40, .16);
 }
 
 .pb-price--free {
-    background: var(--color-success-light, #ECFDF3);
+    background: #fff;
+    border-color: rgba(2, 122, 72, .2);
     color: var(--color-success-dark, #027A48);
 }
 
@@ -1612,6 +2353,8 @@ export default {
     align-items: center;
     gap: .25rem;
     flex-wrap: wrap;
+    margin-top: auto;
+    padding-top: .125rem;
     font-size: .75rem;
     color: var(--color-tertiary, #667085);
 }
@@ -1629,11 +2372,12 @@ export default {
     display: flex;
     align-items: center;
     gap: .5rem;
-    margin-top: auto;
-    padding-top: .625rem;
+    margin: 0 .75rem;
+    padding: .625rem 0 .75rem;
     border-top: 1px solid var(--color-body-block-bg, #F2F4F7);
 }
 
+/* 模块标识对普通用户价值低，hover 时才显示，给操作区让位 */
 .pb-card-code {
     min-width: 0;
     overflow: hidden;
@@ -1641,11 +2385,18 @@ export default {
     white-space: nowrap;
     font-size: .75rem;
     color: var(--color-tertiary, #667085);
+    opacity: 0;
+    transition: opacity .18s var(--ease-out, cubic-bezier(.16, 1, .3, 1));
+}
+
+.pb-module-card:hover .pb-card-code,
+.pb-module-card:focus-within .pb-card-code {
+    opacity: 1;
 }
 
 .pb-card-footer--plain {
     border-top-color: transparent;
-    padding-top: .25rem;
+    padding: .25rem 0 .75rem;
 }
 
 .pb-card-actions {
@@ -1674,6 +2425,16 @@ export default {
 
 .pb-action:hover {
     color: var(--color-primary, #2F6BFF);
+}
+
+/* 启用是已安装卡片的主操作，需与危险的「卸载」拉开层级 */
+.pb-action--primary {
+    color: var(--color-primary, #2F6BFF);
+    font-weight: 500;
+}
+
+.pb-action--primary:hover {
+    color: var(--color-primary-dark, #1D51E0);
 }
 
 .pb-action.ub-text-danger:hover {
@@ -1736,6 +2497,123 @@ export default {
     .pb-filter-label {
         width: 3.25rem;
     }
+
+    .pb-filter-row--main {
+        gap: .25rem 0;
+    }
+
+    .pb-filter-group {
+        flex: 1 1 100%;
+    }
+
+    /* 移动端筛选 chip 单行横向滚动，避免 5 行 chip 占满首屏 */
+    .pb-filter-chips {
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: none;
+        padding-bottom: .125rem;
+    }
+
+    .pb-filter-chips::-webkit-scrollbar {
+        display: none;
+    }
+
+    /* 横向滚动的筛选行右缘渐隐，提示后面还有内容 */
+    .pb-filter-group,
+    .pb-filter-row--sub {
+        position: relative;
+    }
+
+    .pb-filter-group::after,
+    .pb-filter-row--sub::after {
+        content: '';
+        position: absolute;
+        top: 0;
+        right: 0;
+        bottom: 0;
+        width: 1.5rem;
+        background: linear-gradient(to right, rgba(255, 255, 255, 0), #fff 72%);
+        pointer-events: none;
+    }
+
+    /* tab 右缘渐隐，提示后面还有 tab */
+    .pb-store-tabs::after {
+        content: '';
+        position: absolute;
+        top: 0;
+        right: 0;
+        bottom: 0;
+        width: 2.5rem;
+        background: linear-gradient(to right, rgba(255, 255, 255, 0), #fff 65%);
+        pointer-events: none;
+    }
+
+    /* 版本弹窗在窄屏改为块状列表，避免四列被压成一字一行 */
+    .pb-version-table thead {
+        display: none;
+    }
+
+    .pb-version-table,
+    .pb-version-table tbody,
+    .pb-version-table tr,
+    .pb-version-table td {
+        display: block;
+        width: auto;
+    }
+
+    .pb-version-table tr {
+        position: relative;
+        padding: .75rem;
+        border-bottom: 1px solid var(--color-body-block-bg, #F2F4F7);
+    }
+
+    .pb-version-table tr:last-child {
+        border-bottom: 0;
+    }
+
+    .pb-version-table td {
+        padding: 0;
+        border: 0;
+    }
+
+    .pb-version-col-version {
+        padding-right: 5.5rem;
+        margin-bottom: .25rem;
+    }
+
+    .pb-version-col-time {
+        margin-top: .25rem;
+        font-size: .75rem;
+    }
+
+    .pb-version-col-action {
+        position: absolute;
+        top: .75rem;
+        right: .75rem;
+        width: auto;
+    }
+
+    /* 触屏下安装按钮加大点击区 */
+    .pb-version-col-action .pb-version-install {
+        height: 2.25rem;
+        padding: 0 .875rem;
+    }
+
+    .pb-version-row--latest td {
+        background: none;
+    }
+
+    .pb-version-row--latest {
+        background: rgba(47, 107, 255, .04);
+    }
+}
+
+/* 触屏无 hover：标识与操作常驻可见 */
+@media (hover: none) {
+    .pb-card-code {
+        opacity: 1;
+    }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -1745,6 +2623,16 @@ export default {
 
     .pb-module-card:hover {
         transform: none;
+    }
+
+    .pb-module-card:hover .pb-card-cover-img {
+        transform: none;
+    }
+
+    .pb-card-cover-img,
+    .pb-card-cover-hint,
+    .pb-card-code {
+        transition: none;
     }
 
     .pb-skeleton-block,
