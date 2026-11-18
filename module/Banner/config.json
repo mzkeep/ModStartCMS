@@ -8,7 +8,7 @@
     "require": [
         "Vendor:>=3.0.0"
     ],
-    "modstartVersion": ">=6.0.0",
+    "modstartVersion": ">=6.1.0",
     "title": "通用轮播",
     "version": "1.10.0",
     "author": "官方",

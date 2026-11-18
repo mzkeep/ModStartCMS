@@ -1,8 +1,23 @@
 ## [Unreleased]
 
+- 优化：安装向导的扩展检查改为「扩展能力探测」（`extension_loaded()` + 代表性函数 / 类），并区分「扩展未加载」与「扩展已加载但函数被 `disable_functions` 禁用」，修复宝塔等面板里扩展已安装、安装页却提示「缺少 PHP xxx 扩展」的误判
+- 新增：安装向导 PHP 8.5 专项检查——`opcache` 已内置（面板里不再提供安装）、`disable_classes` 配置已移除、`curl_close` / `finfo_close` / `imagedestroy` 弃用依赖内置兼容层
+- 新增：扩展检测未通过时输出「环境诊断与修复指引」，给出站点实际使用的 `php.ini`、`extension_dir`、SAPI、已加载扩展清单及逐项修复指引；针对宝塔 PHP 8.4 / 8.5「极速安装」包缺 `--enable-zip` 的问题给出编译安装方案
+- 优化：`exif` 改为选填扩展（缺失只提示不阻塞安装，核心功能不依赖），`proc_open` / `putenv` / `proc_get_status` 被禁用时提示区分「缺少函数」与「被 `disable_functions` 禁用」
+- 修复：安装向导的 PHP 版本检测改为优先读取 `composer.json` 的 `laravel/framework` 约束判断框架大版本，修复 Laravel 11/13 产品（如 `AppConstant::APP = 'modstart-laravel13'`）被误判为「PHP 版本要求 5.6.x, 7.0.x」而无法继续安装的问题
+- 修复：内置 Markdown 转 HTML 会把图片 / 链接地址中的下划线当成斜体标记（如 `22844_bgyg_5120.jpeg` 被输出成 `22844<em>bgyg</em>5120.jpeg` 导致图片加载失败），现在图片整体、链接目标地址先占位保护，`_` / `__` 强调也按 CommonMark 规则不在词内生效；顺带支持 `![alt](url "标题")` 标题写法
+- 优化：按钮交互态统一——系统 `.btn`、Element `.el-button`、layui `.layui-btn` / layer 弹窗按钮共用同一套规范：静止无阴影、hover 主色边框 + 浅主色底 + 轻阴影 + 上浮 1px、active 回位去阴影、disabled 统一降透明度
+- 优化：字体令牌统一为系统默认字体栈——`--font-family-serif` 改为与 `--font-family` 相同（不再内置衬线字体），`--font-family` 去掉未加载的 Inter、`--font-family-mono` 去掉 SF Mono / JetBrains Mono，仅保留系统等宽
+- 优化：后台管理页 `body` 字体改为跟随 `--font-family` 令牌，与前台字体保持一致（原写死 Helvetica Neue 字体栈）
 - 修复：测试基座的浏览器服务脚本（`src/Test/browser/browser-server.js`、`init.js`）在宿主项目 `package.json` 声明 `"type": "module"`（Laravel 13 / Vite 模板默认）时被当作 ESM 解析、`require` 报错导致截图与 UI 测试无法启动浏览器，新增 `src/Test/browser/package.json` 就近声明 `commonjs`
+- 修复：`modstart_baseurl_active()` 对空字符串（如仅用于分组的父级导航）会回退成站点根地址并误判为命中当前页，现在空链接直接返回未命中
+- 修复：Element UI 的 `el-button` / `el-input__inner` 圆角（默认 4px）与 SUI 控件（8px）不一致，导致图标字段的输入框与「选择」按钮圆角偏小，已统一覆盖为 `--size-radius-sm`
+- 修复：Element UI 迷你按钮（`el-button--mini`）与迷你输入框的圆角单独写成 6px，与同表单其它控件（8px）仍不一致，统一为 `--size-radius-sm`
+- 修复：Element UI 按钮 hover / focus 使用自带的 `#ecf5ff` / `#c6e2ff` 硬编码配色，与系统按钮交互不一致，改为设计令牌
+- 修复：静态资源 URL 的 hash 永久缓存（key 只含文件路径），文件更新后地址不变，浏览器继续使用旧 CSS / JS（表现为样式改了但页面不生效），缓存 key 现在带上文件修改时间
 
 ---
+
 
 ## 5.5.0 新增浏览器一键安装向导，支持最新框架与 PHP 版本
 

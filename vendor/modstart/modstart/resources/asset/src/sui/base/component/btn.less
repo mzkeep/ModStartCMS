@@ -14,10 +14,10 @@
     user-select: none;
     border: none;
     padding: 0.3125rem 0.8125rem;
-    height: 2rem;
+    height: var(--size-control-height, 2rem);
     line-height: 1.25rem;
-    font-size: 0.8125rem;
-    border-radius: 0.5rem;
+    font-size: var(--font-size);
+    border-radius: var(--size-radius-sm, 0.5rem);
     transition: var(--transition);
     -webkit-appearance: none;
     box-sizing: border-box;
@@ -36,14 +36,20 @@
         border-radius: 0;
         margin: 0;
 
+        // collapse the double border between neighbours, the same way Element
+        // and layui do, so the group reads as a single control
+        & + .btn {
+            margin-left: -1px;
+        }
+
         &:first-child {
-            border-top-left-radius: 0.5rem;
-            border-bottom-left-radius: 0.5rem;
+            border-top-left-radius: var(--size-radius-sm, 0.5rem);
+            border-bottom-left-radius: var(--size-radius-sm, 0.5rem);
         }
 
         &:last-child {
-            border-top-right-radius: 0.5rem;
-            border-bottom-right-radius: 0.5rem;
+            border-top-right-radius: var(--size-radius-sm, 0.5rem);
+            border-bottom-right-radius: var(--size-radius-sm, 0.5rem);
         }
     }
 }
@@ -53,15 +59,16 @@
     padding: 0.625rem 1.125rem;
     font-size: 0.9375rem;
     line-height: 1.25rem;
+    // one step above the control radius, kept as an intentional size gradient
     border-radius: 0.625rem;
-    height: 2.5rem;
+    height: var(--size-control-height-lg, 2.5rem);
 }
 
 .btn-sm {
     padding: 0.1875rem 0.5rem;
-    font-size: 0.6875rem;
-    height: 1.75rem;
-    border-radius: 0.375rem;
+    font-size: var(--font-size-small);
+    height: var(--size-control-height-sm, 1.75rem);
+    border-radius: var(--size-radius-xs, 0.375rem);
     line-height: 1.25rem;
 }
 
@@ -118,13 +125,15 @@ fieldset:disabled a.btn {
     color: var(--color-body-block);
     background-color: var(--color-content-bg);
     border: 0.0625rem solid var(--color-body-line);
-    box-shadow: var(--box-shadow-xs);
+    // 默认态不加阴影：只有 hover 才给浮起与阴影反馈（与 Element / layui 按钮统一）
+    box-shadow: none;
 
     &:hover:not(.disabled) {
         color: var(--color-primary);
         border-color: var(--color-primary);
-        background-color: var(--color-content-bg);
-        box-shadow: 0 0 0 0.1875rem var(--color-focus-ring);
+        background-color: var(--color-primary-light-bg);
+        box-shadow: var(--box-shadow-xs);
+        transform: translateY(-0.0625rem);
     }
 
     &:not(:disabled):not(.disabled):active, &:not(:disabled):not(.disabled).active {
@@ -132,6 +141,7 @@ fieldset:disabled a.btn {
         border-color: var(--color-primary);
         color: var(--color-primary);
         box-shadow: none;
+        transform: translateY(0);
     }
 }
 
@@ -334,4 +344,19 @@ input[type="button"].btn-block {
 // 按压反馈：轻微下压，交互更"实"（放在最后以覆盖各变体的 translateY(0)）
 .btn:not(:disabled):not(.disabled):active {
     transform: translateY(0) scale(0.975);
+}
+
+// ===============================================================
+// 默认态统一无阴影
+// 按钮只在 hover / focus 时呈现浮起与阴影，静止状态保持干净，
+// 与 Element UI、layui 按钮保持一致（避免同一表单里三种按钮观感不同）。
+// ===============================================================
+.btn,
+.btn.btn-border-none,
+.btn[class*="ub-bg-"],
+.btn-primary,
+.btn-success,
+.btn-warning,
+.btn-danger {
+    box-shadow: none;
 }

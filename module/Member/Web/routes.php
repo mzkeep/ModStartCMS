@@ -92,6 +92,5 @@ $router->group([
     $router->match(['get', 'post'], 'member_address/add', 'MemberAddressController@add');
     $router->match(['get', 'post'], 'member_address/edit', 'MemberAddressController@edit');
     $router->match(['post'], 'member_address/delete', 'MemberAddressController@delete');
-    $router->match(['get', 'post'], 'member_address/area_china', 'MemberAddressController@areaChina');
 
 });

@@ -38,6 +38,17 @@ TestCase::describe('Markdown 内置实现', function () {
         TestCase::assertContains('<img src="https://example.com/a.png" alt="图" />', MarkdownUtil::convertToHtml('![图](https://example.com/a.png)'), '图片');
     });
 
+    TestCase::test('链接与图片地址中的下划线不被当作强调', function () {
+        $url = 'https://ms-assets.modstart.com/data/image/2022/04/18/22844_bgyg_5120.jpeg';
+        TestCase::assertEquals('<p><img src="' . $url . '" alt="模块市场" /></p>', MarkdownUtil::convertToHtml('![模块市场](' . $url . ')'), '图片地址保留原样');
+        TestCase::assertEquals('<p><a href="https://example.com/a_b_c" target="_blank" rel="noopener">链接</a></p>', MarkdownUtil::convertToHtml('[链接](https://example.com/a_b_c)'), '链接地址保留原样');
+        TestCase::assertEquals('<p><img src="https://example.com/a_b_c.png" alt="图" /></p>', MarkdownUtil::convertToHtml('![图](https://example.com/a_b_c.png "标题")'), '带标题的图片');
+        TestCase::assertEquals('<p>文件 22844_bgyg_5120.jpeg</p>', MarkdownUtil::convertToHtml('文件 22844_bgyg_5120.jpeg'), '词内下划线不转斜体');
+        TestCase::assertEquals('<p><em>斜体</em></p>', MarkdownUtil::convertToHtml('_斜体_'), '下划线斜体仍生效');
+        TestCase::assertEquals('<p><strong>粗体</strong></p>', MarkdownUtil::convertToHtml('__粗体__'), '下划线粗体仍生效');
+        TestCase::assertEquals('<p><a href="https://example.com/a_b_c" target="_blank" rel="noopener"><strong>粗体链接</strong></a></p>', MarkdownUtil::convertToHtml('[**粗体链接**](https://example.com/a_b_c)'), '链接文字仍支持强调');
+    });
+
     TestCase::test('引用、列表与分割线', function () {
         TestCase::assertEquals('<blockquote>引用内容</blockquote>', MarkdownUtil::convertToHtml('> 引用内容'), '引用');
         TestCase::assertEquals('<ul><li>条目一</li><li>条目二</li></ul>', MarkdownUtil::convertToHtml("- 条目一\n- 条目二"), '无序列表');
@@ -59,6 +70,18 @@ TestCase::describe('Markdown 内置实现', function () {
         TestCase::assertContains('## 标题', $markdown, '标题转换');
         TestCase::assertContains('**加粗**', $markdown, '粗体转换');
         TestCase::assertContains('文本', $markdown, '正文保留');
+    });
+
+    TestCase::test('HTML 转 Markdown 不误吞图片标签', function () {
+        $html = '<p><img src="https://example.com/a_b_c.png" alt="图" /></p><p>普通<em>斜体</em>文本</p>';
+        $markdown = MarkdownUtil::convertToMarkdown($html);
+        TestCase::assertContains('![图](https://example.com/a_b_c.png)', $markdown, '图片保留');
+        TestCase::assertContains('普通*斜体*文本', $markdown, '斜体转换');
+        TestCase::assertEquals(
+            '<p><img src="https://example.com/a_b_c.png" alt="图" /></p>',
+            MarkdownUtil::convertToHtml('![图](https://example.com/a_b_c.png)'),
+            '往返后地址不变'
+        );
     });
 
 });

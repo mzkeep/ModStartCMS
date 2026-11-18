@@ -4,6 +4,7 @@
 namespace Module\Member\Api\Controller;
 
 use Illuminate\Routing\Controller;
+use ModStart\Data\DataManager;
 use ModStart\Data\DataStorageType;
 use ModStart\Data\FileManager;
 use Module\Member\Auth\MemberUser;
@@ -49,10 +50,10 @@ class MemberDataController extends Controller implements MemberLoginCheck
             null,
             [
                 'eventOpt' => [
-                    'param' => [
+                    'param' => array_merge([
                         'userType' => 'member',
                         'userId' => MemberUser::id(),
-                    ]
+                    ], DataManager::uploadChannelParam())
                 ]
             ]
         );

@@ -28,7 +28,7 @@ class BannerController extends Controller
                 $position = $builder->select('position', '位置')
                     ->optionType(BannerPosition::class)
                     ->whenHelps(BannerPosition::whenHelps());
-                $builder->image('image', '图片');
+                $builder->image('image', '图片')->channel('ad');
                 $builder->radio('type', '样式类型')
                     ->optionType(BannerType::class)
                     ->when(BannerType::IMAGE_TITLE_SLOGAN_LINK, function ($context) {

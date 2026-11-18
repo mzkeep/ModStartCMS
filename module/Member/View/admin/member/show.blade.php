@@ -121,7 +121,7 @@
                 <a href="javascript:;">{{$provider->title()}}</a>
             @endforeach
         </div>
-        <div class="tw-bg-white tw-rounded tw-p-4" data-show-panel-body>
+        <div class="tw-bg-white tw-rounded tw-p-5" data-show-panel-body>
             @foreach($showPanelProviders as $provider)
                 <div class="tw-overflow-hidden">
                     {!! $provider->render($record,[]) !!}

@@ -5,6 +5,7 @@ namespace Module\Member\Web\Controller;
 
 use Illuminate\Routing\Controller;
 use ModStart\Core\Input\Request;
+use ModStart\Data\DataManager;
 use ModStart\Data\DataStorageType;
 use ModStart\Data\FileManager;
 use ModStart\Data\UeditorManager;
@@ -36,10 +37,10 @@ class MemberDataController extends Controller implements MemberLoginCheck
                 null,
                 [
                     'eventOpt' => [
-                        'param' => [
+                        'param' => array_merge([
                             'userType' => 'member',
                             'userId' => MemberUser::id(),
-                        ]
+                        ], DataManager::uploadChannelParam())
                     ]
                 ]
             );
@@ -53,11 +54,25 @@ class MemberDataController extends Controller implements MemberLoginCheck
 
     public function ueditor()
     {
-        return UeditorManager::handle('member_upload', 'member_upload_category', MemberUser::id());
+        return UeditorManager::handle('member_upload', 'member_upload_category', MemberUser::id(), null, [
+            'eventOpt' => [
+                'param' => [
+                    'userType' => 'member',
+                    'userId' => MemberUser::id(),
+                ]
+            ]
+        ]);
     }
 
     public function ueditorGuest()
     {
-        return UeditorManager::handle('member_upload', 'member_upload_category', MemberUser::id());
+        return UeditorManager::handle('member_upload', 'member_upload_category', MemberUser::id(), null, [
+            'eventOpt' => [
+                'param' => [
+                    'userType' => 'member',
+                    'userId' => MemberUser::id(),
+                ]
+            ]
+        ]);
     }
 }

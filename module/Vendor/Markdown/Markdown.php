@@ -163,17 +163,29 @@ class Markdown
             $codes[$key] = '<code>' . htmlspecialchars($m[1], ENT_QUOTES, 'UTF-8') . '</code>';
             return $key;
         }, $text);
-        // 图片
-        $text = preg_replace('/!\[([^\]]*)\]\(([^\)\s]+)(?:\s+&quot;([^&]*)&quot;)?\)/', '<img src="$2" alt="$1" />', $text);
-        $text = preg_replace('/!\[([^\]]*)\]\(([^\)\s]+)\)/', '<img src="$2" alt="$1" />', $text);
-        // 链接
+        // 图片整体保护：alt 与地址不参与后续行内解析，避免地址中的 _ * ~ 被当成强调标记
+        $text = preg_replace_callback('/!\[([^\]]*)\]\(([^\)\s]+)(?:\s+(?:&quot;[^&]*&quot;|"[^"]*"|\'[^\']*\'))?\)/', function ($m) use (&$codes) {
+            $key = "\x02IM" . count($codes) . "\x03";
+            $codes[$key] = '<img src="' . $m[2] . '" alt="' . $m[1] . '" />';
+            return $key;
+        }, $text);
+        // 链接仅保护目标地址（链接文字仍参与行内解析）
+        $urls = [];
+        $text = preg_replace_callback('/\[([^\]]+)\]\(([^\)\s]+)\)/', function ($m) use (&$urls) {
+            $key = "\x02IU" . count($urls) . "\x03";
+            $urls[$key] = $m[2];
+            return '[' . $m[1] . '](' . $key . ')';
+        }, $text);
         $text = preg_replace('/\[([^\]]+)\]\(([^\)\s]+)\)/', '<a href="$2" target="_blank" rel="noopener">$1</a>', $text);
-        // 粗体 / 斜体 / 删除线
+        // 粗体 / 斜体 / 删除线（_ 按 CommonMark 规则不在词内生效，如 file_name_1.png）
         $text = preg_replace('/\*\*([^\*]+)\*\*/', '<strong>$1</strong>', $text);
-        $text = preg_replace('/__([^_]+)__/', '<strong>$1</strong>', $text);
+        $text = preg_replace('/(?<![\w_])__([^_\n]+)__(?![\w_])/', '<strong>$1</strong>', $text);
         $text = preg_replace('/(?<!\*)\*([^\*\n]+)\*(?!\*)/', '<em>$1</em>', $text);
-        $text = preg_replace('/(?<!_)_([^_\n]+)_(?!_)/', '<em>$1</em>', $text);
+        $text = preg_replace('/(?<![\w_])_([^_\n]+)_(?![\w_])/', '<em>$1</em>', $text);
         $text = preg_replace('/~~([^~]+)~~/', '<del>$1</del>', $text);
+        if (!empty($urls)) {
+            $text = strtr($text, $urls);
+        }
         if (!empty($codes)) {
             $text = strtr($text, $codes);
         }

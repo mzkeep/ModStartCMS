@@ -21,6 +21,7 @@ use ModStart\Field\AutoRenderedFieldValue;
 use ModStart\Form\Form;
 use ModStart\Grid\Displayer\ItemOperate;
 use ModStart\Grid\Grid;
+use ModStart\Grid\GridFilter;
 use ModStart\ModStart;
 use ModStart\Repository\Filter\RepositoryFilter;
 use ModStart\Widget\TextDialogRequest;
@@ -159,6 +160,10 @@ class ModelController extends Controller
         $grid->text('title', '名称');
         $grid->text('name', '标识');
         $grid->switch('enable', '启用')->optionsYesNo()->required();
+        $grid->gridFilter(function (GridFilter $filter) {
+            $filter->eq('id', 'ID');
+            $filter->like('title', '名称');
+        });
         $grid->title('字段')->dialogSizeSmall();
         $grid->defaultOrder(['sort', 'asc']);
         $grid->canAdd(true)->urlAdd(action('\\' . __CLASS__ . '@fieldEdit', ['modelId' => $modelId]));
@@ -177,6 +182,10 @@ class ModelController extends Controller
         $grid->text('title', '名称');
         $grid->text('name', '标识');
         $grid->switch('enable', '启用')->optionsYesNo()->listable(true);
+        $grid->gridFilter(function (GridFilter $filter) {
+            $filter->eq('id', 'ID');
+            $filter->like('title', '名称');
+        });
         $grid->type('mode', '类型')->type(CmsMode::class);
         $grid->display('_mode', '模式')->hookRendering(function (AbstractField $field, $item, $index) {
             return AutoRenderedFieldValue::makeView('module::Cms.View.admin.model.field.mode', [

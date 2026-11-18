@@ -13,7 +13,7 @@ if(!empty($_city['shortEnName'])){
     @else
         <div class="nav-item">
             <div class="sub-title">
-                <a class="{{modstart_baseurl_active($nav['link'])}}" href="{{$nav['link']}}" {!! \Module\Nav\Type\NavOpenType::getBlankAttributeFromValue($nav) !!}>
+                <a class="{{\Module\Nav\Util\NavUtil::isActive($nav, $navParam)?'active':''}}" href="{{$nav['link']}}" {!! \Module\Nav\Type\NavOpenType::getBlankAttributeFromValue($nav) !!}>
                     {!! $nav['icon']?'<i class="icon '.htmlspecialchars($nav['icon']).'"></i> ':'' !!}{{$nav['name']}}
                 </a>
             </div>
@@ -26,7 +26,7 @@ if(!empty($_city['shortEnName'])){
                         </a>
                     @else
                         <div class="sub-nav-group">
-                            <a class="sub-nav-group-item {{modstart_baseurl_active($child['link'])}}" href="{{$child['link']}}" {!! \Module\Nav\Type\NavOpenType::getBlankAttributeFromValue($child) !!}>
+                            <a class="sub-nav-group-item {{\Module\Nav\Util\NavUtil::isActive($child, $navParam)?'active':''}}" href="{{$child['link']}}" {!! \Module\Nav\Type\NavOpenType::getBlankAttributeFromValue($child) !!}>
                                 {!! $child['icon']?'<i class="icon '.htmlspecialchars($child['icon']).'"></i> ':'' !!}{{$child['name']}}
                             </a>
                             <div class="sub-nav-group-nav">

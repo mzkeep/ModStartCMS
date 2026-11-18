@@ -38,14 +38,14 @@ class MarkdownUtil
             $text = preg_replace('/<h' . $level . '[^>]*>(.*?)<\/h' . $level . '>/is', $prefix . ' $1' . "\n\n", $text);
         }
 
-        // 粗体
-        $text = preg_replace('/<(strong|b)[^>]*>(.*?)<\/(strong|b)>/is', '**$2**', $text);
+        // 粗体（\b 避免 <br /> / <blockquote> 被当作 <b>）
+        $text = preg_replace('/<(strong|b)\b[^>]*>(.*?)<\/(?:strong|b)>/is', '**$2**', $text);
 
-        // 斜体
-        $text = preg_replace('/<(em|i)[^>]*>(.*?)<\/(em|i)>/is', '*$2*', $text);
+        // 斜体（\b 避免 <img> / <input> 被当作 <i>）
+        $text = preg_replace('/<(em|i)\b[^>]*>(.*?)<\/(?:em|i)>/is', '*$2*', $text);
 
-        // 删除线
-        $text = preg_replace('/<(del|s|strike)[^>]*>(.*?)<\/(del|s|strike)>/is', '~~$2~~', $text);
+        // 删除线（\b 避免 <span> / <strong> 被当作 <s>）
+        $text = preg_replace('/<(del|s|strike)\b[^>]*>(.*?)<\/(?:del|s|strike)>/is', '~~$2~~', $text);
 
         // 链接（先匹配带 href 的 a 标签）
         $text = preg_replace_callback('/<a[^>]+href=["\']([^"\']*)["\'][^>]*>(.*?)<\/a>/is', function ($m) {

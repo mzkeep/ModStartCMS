@@ -5,7 +5,6 @@
 $router->match(['get', 'post'], 'member/config/setting', 'ConfigController@setting');
 $router->match(['get', 'post'], 'member/config/agreement', 'ConfigController@agreement');
 $router->match(['get', 'post'], 'member/config/money', 'ConfigController@money');
-$router->match(['get', 'post'], 'member/config/credit', 'ConfigController@credit');
 $router->match(['get', 'post'], 'member/config/message', 'ConfigController@message');
 
 $router->match(['get'], 'member/config/param', 'ConfigController@param');

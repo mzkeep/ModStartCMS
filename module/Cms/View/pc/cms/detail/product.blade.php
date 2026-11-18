@@ -16,7 +16,7 @@
                              style="background-image:url({{$record['cover']}});"></div>
                     </div>
                     <div class="tw-pl-6">
-                        <h1 class="animated fadeInUp tw-text-2xl tw-font-bold tw-text-gray-900" style="font-family:var(--font-family-serif)">
+                        <h1 class="animated fadeInUp tw-text-2xl tw-font-bold tw-text-gray-900">
                             {{$record['title']}}
                         </h1>
                         <div class="animated fadeInUp tw-mt-3 tw-text-base tw-text-gray-600 tw-leading-relaxed">

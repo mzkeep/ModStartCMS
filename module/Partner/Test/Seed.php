@@ -46,6 +46,33 @@ TestCase::describe('Partner Seed', function () {
             'link' => '/demo-partner-3',
             'enable' => 1,
         ],
+        [
+            'id' => 4,
+            'position' => 'questionHome',
+            'sort' => 4,
+            'title' => '示例教育机构',
+            'logo' => '',
+            'link' => '/demo-partner-4',
+            'enable' => 1,
+        ],
+        [
+            'id' => 5,
+            'position' => 'questionHome',
+            'sort' => 5,
+            'title' => '示例出版社',
+            'logo' => '',
+            'link' => '/demo-partner-5',
+            'enable' => 1,
+        ],
+        [
+            'id' => 6,
+            'position' => 'questionHome',
+            'sort' => 6,
+            'title' => '示例在线课堂',
+            'logo' => '',
+            'link' => '/demo-partner-6',
+            'enable' => 1,
+        ],
     ];
 
     // 先清空再写入，保证可重复执行且不与唯一索引冲突

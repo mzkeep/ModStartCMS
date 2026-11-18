@@ -5,6 +5,7 @@ namespace Module\Nav\Util;
 use Illuminate\Support\Facades\Cache;
 use ModStart\Core\Dao\ModelUtil;
 use ModStart\Core\Util\TreeUtil;
+use Module\Nav\Type\NavLink;
 use Module\Nav\Type\NavPosition;
 
 class NavUtil
@@ -66,6 +67,32 @@ class NavUtil
     {
         $values = self::listByPositionWithCache($position);
         return !empty($values);
+    }
+
+    /**
+     * 导航项（含子项）是否命中当前地址
+     *
+     * 父级菜单通常只有分组作用、链接为空，此时由子项决定是否高亮，
+     * 避免「首页 active 时父级菜单也跟着 active」。
+     *
+     * @param array $nav 导航项（可含 `_child`）
+     * @param array $param 链接参数（如城市短名）
+     * @return bool
+     */
+    public static function isActive($nav, $param = [])
+    {
+        $link = NavLink::generate(isset($nav['link']) ? $nav['link'] : '', $param);
+        if ('' !== trim($link) && modstart_baseurl_active($link)) {
+            return true;
+        }
+        if (!empty($nav['_child'])) {
+            foreach ($nav['_child'] as $child) {
+                if (self::isActive($child, $param)) {
+                    return true;
+                }
+            }
+        }
+        return false;
     }
 
     public static function clearCache()

@@ -71,11 +71,28 @@
             </div>
             <div class="pb-store-toolbar">
                 <div class="pb-store-toolbar-left" v-if="search.tab!=='system'">
-                    <el-radio-group v-model="search.priceType" size="small">
-                        <el-radio-button label="all"><i class="iconfont icon-list-alt" aria-hidden="true"></i> 全部</el-radio-button>
-                        <el-radio-button label="free"><i class="iconfont icon-gift" aria-hidden="true"></i> 免费</el-radio-button>
-                        <el-radio-button label="fee"><i class="iconfont icon-cny" aria-hidden="true"></i> 付费</el-radio-button>
-                    </el-radio-group>
+                    <!-- price filter shares the chip look with the filters below,
+                         so the toolbar never mixes two different control shapes -->
+                    <div class="pb-price-chips" role="radiogroup" aria-label="价格类型">
+                        <button type="button" class="pb-chip pb-chip--price" role="radio"
+                                :class="{'pb-chip--active':search.priceType==='all'}"
+                                :aria-checked="search.priceType==='all'?'true':'false'"
+                                @click="search.priceType='all'">
+                            <i class="iconfont icon-list-alt" aria-hidden="true"></i> 全部
+                        </button>
+                        <button type="button" class="pb-chip pb-chip--price" role="radio"
+                                :class="{'pb-chip--active':search.priceType==='free'}"
+                                :aria-checked="search.priceType==='free'?'true':'false'"
+                                @click="search.priceType='free'">
+                            <i class="iconfont icon-gift" aria-hidden="true"></i> 免费
+                        </button>
+                        <button type="button" class="pb-chip pb-chip--price" role="radio"
+                                :class="{'pb-chip--active':search.priceType==='fee'}"
+                                :aria-checked="search.priceType==='fee'?'true':'false'"
+                                @click="search.priceType='fee'">
+                            <i class="iconfont icon-cny" aria-hidden="true"></i> 付费
+                        </button>
+                    </div>
                     <button type="button" class="pb-chip pb-chip--recommend"
                             :class="{'pb-chip--active':search.isRecommend}"
                             :aria-pressed="search.isRecommend?'true':'false'"
@@ -732,9 +749,9 @@ export default {
             const list = this.filterModules.slice()
             const priceOf = (m) => {
                 if (!m.isFee) return 0
-                if (m.priceYearEnable && m.priceYear) return parseFloat(m.priceYear) || 0
-                if (m.priceSuperEnable && m.priceSuper) return parseFloat(m.priceSuper) || 0
-                return parseFloat(m.priceSuper) || 0
+                // 排序使用与卡片展示一致的最低价
+                const price = this.lowestPrice(m)
+                return price === null ? 0 : price
             }
             switch (this.search.sort) {
                 case 'priceAsc':
@@ -933,17 +950,27 @@ export default {
             if (!module.isFee) {
                 return '免费'
             }
-            // 价格统一只显示金额，不显示「/年」等计费周期
-            if (module.priceYearEnable && module.priceYear) {
-                return '¥' + this.formatPrice(module.priceYear)
-            }
-            if (module.priceSuperEnable && module.priceSuper) {
-                return '¥' + this.formatPrice(module.priceSuper)
-            }
-            if (module.priceSuper) {
-                return '¥' + this.formatPrice(module.priceSuper)
+            // 价格统一只显示金额，不显示「/年」等计费周期；年付 / 永久授权中展示最低价
+            const price = this.lowestPrice(module)
+            if (price !== null) {
+                return '¥' + this.formatPrice(price)
             }
             return '付费'
+        },
+        lowestPrice(module) {
+            // 年付 / 永久授权中取已开启的最低价格，同时开启时展示年付价
+            const prices = []
+            if (module.priceYearEnable && module.priceYear) {
+                prices.push(parseFloat(module.priceYear) || 0)
+            }
+            if (module.priceSuperEnable && module.priceSuper) {
+                prices.push(parseFloat(module.priceSuper) || 0)
+            }
+            const valid = prices.filter((price) => price > 0)
+            if (!valid.length) {
+                return null
+            }
+            return Math.min.apply(null, valid)
         },
         doCoverError(module) {
             // fallback to the placeholder icon, background images cannot report load errors
@@ -1957,11 +1984,19 @@ export default {
     min-width: 0;
 }
 
-/* 推荐按钮与分类 chip 形态统一 */
-.pb-chip--recommend {
+/* 推荐、价格按钮与分类 chip 形态统一（图标 + 文字同一行，间距一致） */
+.pb-chip--recommend,
+.pb-chip--price {
     display: inline-flex;
     align-items: center;
     gap: .25rem;
+}
+
+/* 价格按钮组与分类 chip 同一行间距 */
+.pb-price-chips {
+    display: flex;
+    align-items: center;
+    gap: .375rem;
 }
 
 .pb-filter-label {

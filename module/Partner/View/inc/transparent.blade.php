@@ -4,7 +4,7 @@ $partners = \Module\Partner\Util\PartnerUtil::listByPositionWithCache($position)
 ?>
 <div class="tw-mb-2 margin-top">
     <div class="tw-pt-3 tw-pb-3 tw-text-center">
-        <div class="tw-text-3xl tw-font-bold tw-text-gray-900 tw-text-center" data-scroll-animate="animated fadeInUp" style="font-family:var(--font-family-serif)">{{modstart_config('Partner_Title','我们的合作伙伴')}}</div>
+        <div class="tw-text-3xl tw-font-bold tw-text-gray-900 tw-text-center" data-scroll-animate="animated fadeInUp">{{modstart_config('Partner_Title','我们的合作伙伴')}}</div>
     </div>
     <div class="body ub-list-items padding-bottom-remove">
         <div class="row">

@@ -31,6 +31,7 @@
 - 后台管理：`Admin/routes.php`（挂载在 `/{adminPath}/` 下）
 - CLI 接口：`AdminCli/api.json`（挂载在 `/{adminPath}/cli/` 下，见 `module/AdminCli/README.md`）
 - 业务扩展：`Biz/`（提供者 / 业务逻辑，供其他模块注册或调用）
+- 高亮判断：`NavUtil::isActive($nav, $param)` —— 自身链接命中或任一子项命中即高亮；仅用于分组、链接为空的父级菜单不会被误判为当前页
 
 ## 测试
 

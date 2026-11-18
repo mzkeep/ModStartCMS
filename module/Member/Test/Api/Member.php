@@ -66,9 +66,6 @@ TestCase::describe('Member Api', function () {
         TestCase::assertError($ret, 'Member API: member/current 未登录拒绝');
         TestHttp::useToken($token);
 
-        $ret = TestHttp::post('/api/member_vip/get');
-        TestCase::assertTrue(isset($ret['code']), 'Member API: member_vip/get 返回合法响应');
-
         $ret = TestHttp::post('/api/member_vip/info');
         TestCase::assertSuccess($ret, 'Member API: member_vip/info');
 
