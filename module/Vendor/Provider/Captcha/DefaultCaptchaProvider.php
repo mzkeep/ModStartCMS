@@ -28,6 +28,10 @@ class DefaultCaptchaProvider extends AbstractCaptchaProvider
 
     public function validate()
     {
+        // 自动测试模式（.env MS_AUTO_TEST=1）跳过校验，供 GUI 自动化测试使用
+        if (env('MS_AUTO_TEST')) {
+            return Response::generateSuccess();
+        }
         $input = InputPackage::buildFromInput();
         $captcha = $input->getTrimString('captcha');
         if (!CaptchaFacade::check($captcha)) {

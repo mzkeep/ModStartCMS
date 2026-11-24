@@ -1,5 +1,6 @@
 ## [Unreleased]
 
+- 优化：移动端 H5 集成构建从 PHP 脚本 `build_h5.php`（`Module\Vendor\Util\UniappUtil::build`）迁移到 Node 脚本 `module-build.cjs`，删除 `module/Vendor/Util/UniappUtil.php`
 - 优化：安装向导的扩展检查改为「扩展能力探测」（`extension_loaded()` + 代表性函数 / 类），并区分「扩展未加载」与「扩展已加载但函数被 `disable_functions` 禁用」，修复宝塔等面板里扩展已安装、安装页却提示「缺少 PHP xxx 扩展」的误判
 - 新增：安装向导 PHP 8.5 专项检查——`opcache` 已内置（面板里不再提供安装）、`disable_classes` 配置已移除、`curl_close` / `finfo_close` / `imagedestroy` 弃用依赖内置兼容层
 - 新增：扩展检测未通过时输出「环境诊断与修复指引」，给出站点实际使用的 `php.ini`、`extension_dir`、SAPI、已加载扩展清单及逐项修复指引；针对宝塔 PHP 8.4 / 8.5「极速安装」包缺 `--enable-zip` 的问题给出编译安装方案
@@ -9,6 +10,7 @@
 - 优化：按钮交互态统一——系统 `.btn`、Element `.el-button`、layui `.layui-btn` / layer 弹窗按钮共用同一套规范：静止无阴影、hover 主色边框 + 浅主色底 + 轻阴影 + 上浮 1px、active 回位去阴影、disabled 统一降透明度
 - 优化：字体令牌统一为系统默认字体栈——`--font-family-serif` 改为与 `--font-family` 相同（不再内置衬线字体），`--font-family` 去掉未加载的 Inter、`--font-family-mono` 去掉 SF Mono / JetBrains Mono，仅保留系统等宽
 - 优化：后台管理页 `body` 字体改为跟随 `--font-family` 令牌，与前台字体保持一致（原写死 Helvetica Neue 字体栈）
+- 优化：自动测试模式（MS_AUTO_TEST=1）下图片验证码跳过校验，便于 GUI 自动化测试提交表单
 - 修复：测试基座的浏览器服务脚本（`src/Test/browser/browser-server.js`、`init.js`）在宿主项目 `package.json` 声明 `"type": "module"`（Laravel 13 / Vite 模板默认）时被当作 ESM 解析、`require` 报错导致截图与 UI 测试无法启动浏览器，新增 `src/Test/browser/package.json` 就近声明 `commonjs`
 - 修复：`modstart_baseurl_active()` 对空字符串（如仅用于分组的父级导航）会回退成站点根地址并误判为命中当前页，现在空链接直接返回未命中
 - 修复：Element UI 的 `el-button` / `el-input__inner` 圆角（默认 4px）与 SUI 控件（8px）不一致，导致图标字段的输入框与「选择」按钮圆角偏小，已统一覆盖为 `--size-radius-sm`
