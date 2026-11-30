@@ -18,6 +18,7 @@ use ModStart\Core\Util\ArrayUtil;
 use ModStart\Core\Util\EncodeUtil;
 use ModStart\Core\Util\FormatUtil;
 use ModStart\Core\Util\LockUtil;
+use ModStart\Core\Util\LogUtil;
 use ModStart\Core\Util\RandomUtil;
 use ModStart\Core\Util\SerializeUtil;
 use ModStart\Core\Util\StrUtil;
@@ -671,9 +672,23 @@ class MemberUtil
             $retMedium = $retBig;
             $ret = $retBig;
         } else {
-            $imageBig = (string)Image::make($avatarData)->resize(400, 400)->encode($avatarExt, 75);
-            $imageMedium = (string)Image::make($avatarData)->resize(200, 200)->encode($avatarExt, 75);
-            $image = (string)Image::make($avatarData)->resize(50, 50)->encode($avatarExt, 75);
+            // 头像数据来自外部输入（base64 / 上传文件 / 远程地址 / 第三方头像），
+            // 无法解码时属于用户提交的数据有问题，必须返回业务错误，不能抛出异常导致 500
+            try {
+                $imageBig = (string)Image::make($avatarData)->resize(400, 400)->encode($avatarExt, 75);
+                $imageMedium = (string)Image::make($avatarData)->resize(200, 200)->encode($avatarExt, 75);
+                $image = (string)Image::make($avatarData)->resize(50, 50)->encode($avatarExt, 75);
+            } catch (\Exception $e) {
+                // 记录格式签名（PNG/JPEG/GIF 等文件头），便于后续排查客户端到底提交了什么数据
+                LogUtil::info('Member.SetAvatar', [
+                    'userId' => $userId,
+                    'ext' => $avatarExt,
+                    'length' => strlen($avatarData),
+                    'signature' => bin2hex(substr($avatarData, 0, 8)),
+                    'message' => $e->getMessage(),
+                ]);
+                return Response::generate(-1, '图片格式不正确，请重新选择图片');
+            }
             $retBig = DataManager::upload('image', 'U' . $userId . '_AvatarBig.' . $avatarExt, $imageBig, null, $uploadParam);
             if ($retBig['code']) {
                 return Response::generate(-1, '头像存储失败（' . $retBig['msg'] . '）');

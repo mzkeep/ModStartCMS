@@ -125,4 +125,62 @@ TestCase::describe('Member Api', function () {
 
         TestHttp::clearToken();
     });
+
+    TestCase::test('头像非法图片数据返回业务错误', function () use ($hasTable) {
+        if (!$hasTable) {
+            TestCase::assertTrue(true, '跳过（member_user 表未迁移）');
+            return;
+        }
+        $token = \Module\Member\Test\Support\TestMember::loginAsTestHttp();
+        if (empty($token)) {
+            TestCase::assertTrue(true, 'Member API: 跳过（无测试用户）');
+            return;
+        }
+        TestHttp::useToken($token);
+
+        // 合法 PNG：正常保存（保证修复没有误伤正常流程）
+        $png = base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==');
+        $ret = TestHttp::post('/api/member_profile/avatar', [
+            'type' => 'cropper',
+            'avatar' => 'data:image/png;base64,' . base64_encode($png),
+        ]);
+        TestCase::assertSuccess($ret, 'Member API: avatar 合法 PNG 上传成功');
+
+        // 伪造 PNG 头 + 垃圾内容：解码不出来的图片数据必须返回业务错误，不能 500
+        $broken = "\x89PNG\r\n\x1a\n" . str_repeat('modstart-garbage-', 64);
+        $ret = TestHttp::post('/api/member_profile/avatar', [
+            'type' => 'cropper',
+            'avatar' => 'data:image/png;base64,' . base64_encode($broken),
+        ]);
+        $msg = isset($ret['msg']) ? $ret['msg'] : '';
+        TestCase::assertTrue(
+            is_array($ret) && !empty($ret['code']) && false === strpos($msg, 'HTTP 500'),
+            'Member API: avatar 无法解码的图片返回业务错误（不 500），实际：' . $msg
+        );
+
+        // 合法 PNG 被截断（上传不完整 / 传输丢字节）：同样不能 500
+        $truncated = substr($png, 0, 20) . "\x00\x00\x00\x00\x00\x00";
+        $ret = TestHttp::post('/api/member_profile/avatar', [
+            'type' => 'cropper',
+            'avatar' => 'data:image/png;base64,' . base64_encode($truncated),
+        ]);
+        $msg = isset($ret['msg']) ? $ret['msg'] : '';
+        TestCase::assertTrue(
+            is_array($ret) && !empty($ret['code']) && false === strpos($msg, 'HTTP 500'),
+            'Member API: avatar 截断图片返回业务错误（不 500），实际：' . $msg
+        );
+
+        // 网页版（/member_profile/avatar）走同一段逻辑，同样不能 500
+        $ret = TestHttp::post('/member_profile/avatar', [
+            'type' => 'cropper',
+            'avatar' => 'data:image/png;base64,' . base64_encode($broken),
+        ]);
+        $msg = isset($ret['msg']) ? $ret['msg'] : '';
+        TestCase::assertTrue(
+            is_array($ret) && !empty($ret['code']) && false === strpos($msg, 'HTTP 500'),
+            'Member API: 网页版 avatar 无法解码的图片返回业务错误（不 500），实际：' . $msg
+        );
+
+        TestHttp::clearToken();
+    });
 });
